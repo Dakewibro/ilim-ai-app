@@ -1,0 +1,280 @@
+import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useApp } from '../context/AppContext'
+import BookCard from '../components/BookCard'
+import { Sparkles, TrendingUp, ChevronDown, ChevronUp, Lightbulb, Target, Gem, Star, ThumbsUp, ThumbsDown } from 'lucide-react'
+
+const RecommendationsPage = () => {
+  const { recommendations, darkMode, recommendationFeedback, saveRecommendationFeedback } = useApp()
+  const [expandedReasoning, setExpandedReasoning] = useState(null)
+
+  const toggleReasoning = (id) => {
+    setExpandedReasoning(expandedReasoning === id ? null : id)
+  }
+
+  const handleFeedback = (recommendationId, isHelpful) => {
+    saveRecommendationFeedback(recommendationId, isHelpful)
+  }
+
+  // Separate recommendations by type
+  const nicheRecs = recommendations.filter(r => r.type === 'niche')
+  const popularRecs = recommendations.filter(r => r.type === 'popular')
+
+  const getMatchColor = (score) => {
+    if (score >= 90) return 'from-green-400 to-emerald-500'
+    if (score >= 80) return 'from-blue-400 to-cyan-500'
+    if (score >= 70) return 'from-yellow-400 to-orange-500'
+    return 'from-gray-400 to-gray-500'
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-8">
+      {/* Header */}
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+        <div className="flex justify-center mb-4">
+          <div className="p-4 rounded-2xl gradient-bg">
+            <Sparkles className="text-white" size={32} />
+          </div>
+        </div>
+        <h1 className="text-4xl font-bold mb-4">Your Personalized Recommendations</h1>
+        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-gray-600'} max-w-2xl mx-auto`}>
+          We've curated both hidden gems and popular favorites just for you.
+        </p>
+      </motion.div>
+
+      {recommendations.length === 0 ? (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-12 text-center">
+          <Sparkles size={64} className={`mx-auto mb-4 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
+          <h3 className="text-2xl font-bold mb-2">No Recommendations Yet</h3>
+          <p className={`${darkMode ? 'text-gray-400' : 'text-gray-600'} mb-6`}>
+            Add your interests to get personalized book recommendations!
+          </p>
+          <a href="/interests" className="btn-primary inline-block">Set Your Interests</a>
+        </motion.div>
+      ) : (
+        <>
+          {/* SECTION 1: Hidden Gems (4 books) */}
+          {nicheRecs.length > 0 && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-gradient-to-br from-purple-400 to-indigo-500 rounded-xl">
+                  <Gem className="text-white" size={24} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold">Hidden Gems For You</h2>
+                  <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                    Overlooked books that perfectly match your interests
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {nicheRecs.map((rec, index) => (
+                  <RecommendationCard 
+                    key={rec.id} 
+                    rec={rec} 
+                    index={index}
+                    expandedReasoning={expandedReasoning}
+                    toggleReasoning={toggleReasoning}
+                    darkMode={darkMode}
+                    feedback={recommendationFeedback[rec.id]}
+                    onFeedback={handleFeedback}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* SECTION 2: Popular Picks (2 books) */}
+          {popularRecs.length > 0 && (
+            <div className="space-y-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 bg-gradient-to-br from-orange-400 to-yellow-500 rounded-xl">
+                  <TrendingUp className="text-white" size={24} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold">Trending Books You'll Love</h2>
+                  <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                    Popular, highly-rated books that match your profile
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                {popularRecs.map((rec, index) => (
+                  <RecommendationCard 
+                    key={rec.id} 
+                    rec={rec} 
+                    index={index}
+                    expandedReasoning={expandedReasoning}
+                    toggleReasoning={toggleReasoning}
+                    darkMode={darkMode}
+                    feedback={recommendationFeedback[rec.id]}
+                    onFeedback={handleFeedback}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Update Interests CTA */}
+          <motion.div 
+            initial={{ opacity: 0 }} 
+            animate={{ opacity: 1 }} 
+            transition={{ delay: 0.5 }}
+            className="card p-8 gradient-bg text-white text-center"
+          >
+            <TrendingUp size={48} className="mx-auto mb-4" />
+            <h3 className="text-2xl font-bold mb-2">Want More Recommendations?</h3>
+            <p className="mb-6">Update your interests to discover even more books tailored to your taste.</p>
+            <a href="/interests" className="inline-block px-8 py-3 bg-white text-primary-600 rounded-lg font-bold hover:bg-gray-100 transition-all">
+              Update Interests
+            </a>
+          </motion.div>
+        </>
+      )}
+    </div>
+  )
+}
+
+// Reusable Recommendation Card Component
+const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, darkMode, feedback, onFeedback }) => {
+  const getMatchColor = (score) => {
+    if (score >= 90) return 'from-green-400 to-emerald-500'
+    if (score >= 80) return 'from-blue-400 to-cyan-500'
+    if (score >= 70) return 'from-yellow-400 to-orange-500'
+    return 'from-gray-400 to-gray-500'
+  }
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }} 
+      animate={{ opacity: 1, y: 0 }} 
+      transition={{ delay: index * 0.1 }}
+      className="card overflow-hidden"
+    >
+      <div className="grid md:grid-cols-3 gap-6 p-6">
+        <div className="md:col-span-1">
+          <BookCard book={rec.book} showActions={true} />
+        </div>
+        <div className="md:col-span-2 space-y-4">
+          <div className="flex items-center gap-4">
+            <div className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${getMatchColor(rec.matchScore)} flex items-center justify-center`}>
+              <div className={`absolute inset-2 ${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-full flex flex-col items-center justify-center`}>
+                <span className="text-2xl font-bold">{rec.matchScore}</span>
+                <span className="text-xs">Match</span>
+              </div>
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <Target className="text-primary-600" size={20} />
+                <h3 className="text-xl font-bold">Why This Book?</h3>
+              </div>
+              <p className={darkMode ? 'text-gray-300' : 'text-gray-700'}>
+                {rec.reasoning.summary}
+              </p>
+            </div>
+          </div>
+          
+          <div className="flex flex-wrap gap-2">
+            {rec.reasoning.matchedInterests.map((interest, idx) => (
+              <span 
+                key={idx} 
+                className={`px-3 py-1 ${darkMode ? 'bg-primary-900/40 text-primary-400' : 'bg-gradient-to-r from-primary-100 to-accent-100 text-primary-700'} rounded-full text-sm font-medium`}
+              >
+                {interest}
+              </span>
+            ))}
+          </div>
+
+          <div className={`border-t ${darkMode ? 'border-gray-700' : ''} pt-4`}>
+            <button 
+              onClick={() => toggleReasoning(rec.id)}
+              className="flex items-center justify-between w-full text-left font-semibold text-primary-600 hover:text-primary-700 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Lightbulb size={20} />
+                Detailed Reasoning
+              </span>
+              {expandedReasoning === rec.id ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+            </button>
+            
+            <AnimatePresence>
+              {expandedReasoning === rec.id && (
+                <motion.div 
+                  initial={{ height: 0, opacity: 0 }} 
+                  animate={{ height: 'auto', opacity: 1 }} 
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="overflow-hidden"
+                >
+                  <ul className="mt-4 space-y-3">
+                    {rec.reasoning.details.map((detail, idx) => (
+                      <motion.li 
+                        key={idx} 
+                        initial={{ opacity: 0, x: -20 }} 
+                        animate={{ opacity: 1, x: 0 }} 
+                        transition={{ delay: idx * 0.1 }}
+                        className={`flex gap-3 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}
+                      >
+                        <span className="text-primary-600 font-bold">•</span>
+                        <span>{detail}</span>
+                      </motion.li>
+                    ))}
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Feedback Buttons */}
+          <div className={`border-t ${darkMode ? 'border-gray-700' : ''} pt-4`}>
+            <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'} mb-3`}>
+              Was this recommendation helpful?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => onFeedback(rec.id, true)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  feedback === true
+                    ? 'bg-green-600 text-white'
+                    : darkMode 
+                      ? 'bg-gray-700 text-gray-300 hover:bg-green-900/40 hover:text-green-400' 
+                      : 'bg-gray-100 text-gray-700 hover:bg-green-100 hover:text-green-700'
+                }`}
+              >
+                <ThumbsUp size={18} />
+                <span className="text-sm font-medium">Yes, helpful!</span>
+              </button>
+              <button
+                onClick={() => onFeedback(rec.id, false)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                  feedback === false
+                    ? darkMode ? 'bg-gray-600 text-white' : 'bg-gray-400 text-white'
+                    : darkMode 
+                      ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' 
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                }`}
+              >
+                <ThumbsDown size={18} />
+                <span className="text-sm font-medium">Not really</span>
+              </button>
+            </div>
+            {feedback !== undefined && (
+              <motion.p 
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`text-sm mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}
+              >
+                Thank you for your feedback! This helps us improve our recommendations.
+              </motion.p>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+export default RecommendationsPage
+

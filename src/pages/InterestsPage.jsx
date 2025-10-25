@@ -1,0 +1,234 @@
+import React, { useState } from 'react'
+import { motion } from 'framer-motion'
+import { useApp } from '../context/AppContext'
+import { interestCategories } from '../data/mockData'
+import { Film, Tv, Gamepad2, Share2, Heart, BookType, Save, Sparkles, Plus, X, Zap, CheckCircle } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+
+const InterestsPage = () => {
+  const { interests, setInterests, generateRecommendations, darkMode } = useApp()
+  const [localInterests, setLocalInterests] = useState(interests)
+  const [customInputs, setCustomInputs] = useState({
+    films: '', anime: '', games: '', socialMedia: '', hobbies: '', genres: '', miscellaneous: ''
+  })
+  const [isLoadingRecommendations, setIsLoadingRecommendations] = useState(false)
+  const [savedState, setSavedState] = useState(() => {
+    // Check if interests were previously saved
+    const savedInterests = localStorage.getItem('ilim_saved_interests')
+    return savedInterests === JSON.stringify(interests)
+  })
+  const [isSaving, setIsSaving] = useState(false)
+  const navigate = useNavigate()
+
+  const categories = [
+    { key: 'films', label: 'Films & Movies', icon: Film, color: 'from-red-400 to-pink-500' },
+    { key: 'anime', label: 'Anime & Manga', icon: Tv, color: 'from-purple-400 to-indigo-500' },
+    { key: 'games', label: 'Video Games', icon: Gamepad2, color: 'from-blue-400 to-cyan-500' },
+    { key: 'socialMedia', label: 'Social Media Content', icon: Share2, color: 'from-green-400 to-emerald-500' },
+    { key: 'hobbies', label: 'Hobbies & Activities', icon: Heart, color: 'from-orange-400 to-yellow-500' },
+    { key: 'genres', label: 'Book Genres', icon: BookType, color: 'from-pink-400 to-rose-500' },
+    { key: 'miscellaneous', label: 'Miscellaneous Vibes', icon: Zap, color: 'from-indigo-400 to-purple-500' },
+  ]
+
+  const toggleInterest = (category, item) => {
+    setLocalInterests(prev => ({
+      ...prev,
+      [category]: prev[category].includes(item) ? prev[category].filter(i => i !== item) : [...prev[category], item]
+    }))
+    setSavedState(false) // Reset saved state when interests change
+  }
+
+  const addCustomInterest = (category) => {
+    const customValue = customInputs[category].trim()
+    if (customValue && !localInterests[category].includes(customValue)) {
+      setLocalInterests(prev => ({
+        ...prev,
+        [category]: [...prev[category], customValue]
+      }))
+      setCustomInputs(prev => ({ ...prev, [category]: '' }))
+      setSavedState(false) // Reset saved state when interests change
+    }
+  }
+
+  const removeCustomInterest = (category, item) => {
+    setLocalInterests(prev => ({
+      ...prev,
+      [category]: prev[category].filter(i => i !== item)
+    }))
+    setSavedState(false) // Reset saved state when interests change
+  }
+
+  const handleSave = async () => {
+    setIsSaving(true)
+    
+    // Simulate save delay for animation
+    await new Promise(resolve => setTimeout(resolve, 800))
+    
+    setInterests(localInterests)
+    
+    // Save to localStorage for persistence
+    localStorage.setItem('ilim_saved_interests', JSON.stringify(localInterests))
+    
+    setIsSaving(false)
+    setSavedState(true)
+  }
+
+  const handleGetRecommendations = async () => {
+    setIsLoadingRecommendations(true)
+    setInterests(localInterests)
+    await generateRecommendations()
+    setIsLoadingRecommendations(false)
+    navigate('/recommendations')
+  }
+
+  const totalSelected = Object.values(localInterests).reduce((sum, arr) => sum + arr.length, 0)
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-8">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+        <div className="flex justify-center mb-4">
+          <div className="p-4 rounded-2xl gradient-bg">
+            <Sparkles className="text-white" size={32} />
+          </div>
+        </div>
+        <h1 className="text-4xl font-bold mb-4 dark:text-white">Tell Us What You Love</h1>
+        <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+          Select your interests across different categories. We'll use this to recommend books that match your taste.
+        </p>
+        {totalSelected > 0 && (
+          <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full font-medium">
+            <Sparkles size={16} />
+            {totalSelected} interests selected
+          </motion.div>
+        )}
+      </motion.div>
+
+      <div className="space-y-8">
+        {categories.map((category, categoryIndex) => {
+          const Icon = category.icon
+          const selectedCount = localInterests[category.key]?.length || 0
+
+          return (
+            <motion.div key={category.key} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: categoryIndex * 0.1 }} className="card p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className={`p-3 rounded-xl bg-gradient-to-br ${category.color}`}>
+                    <Icon className="text-white" size={24} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold dark:text-white">{category.label}</h2>
+                    {selectedCount > 0 && <p className="text-sm text-gray-600 dark:text-gray-400">{selectedCount} selected</p>}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {interestCategories[category.key].map((item, index) => {
+                  const isSelected = localInterests[category.key]?.includes(item)
+                  return (
+                    <motion.button key={index} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+                      onClick={() => toggleInterest(category.key, item)}
+                      className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
+                        isSelected ? `bg-gradient-to-r ${category.color} text-white shadow-lg` : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                      }`}>
+                      {item}
+                    </motion.button>
+                  )
+                })}
+                {/* Show custom interests with remove button */}
+                {localInterests[category.key]?.filter(item => !interestCategories[category.key].includes(item)).map((item, index) => (
+                  <motion.div key={`custom-${index}`} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-gradient-to-r ${category.color} text-white shadow-lg`}>
+                    <span>{item}</span>
+                    <button onClick={() => removeCustomInterest(category.key, item)} className="hover:bg-white/20 rounded-full p-1">
+                      <X size={14} />
+                    </button>
+                  </motion.div>
+                ))}
+              </div>
+              {/* Add custom interest input */}
+              <div className="mt-4 flex gap-2">
+                <input
+                  type="text"
+                  placeholder={`Add your own ${category.label.toLowerCase()}...`}
+                  value={customInputs[category.key]}
+                  onChange={(e) => setCustomInputs(prev => ({ ...prev, [category.key]: e.target.value }))}
+                  onKeyPress={(e) => e.key === 'Enter' && addCustomInterest(category.key)}
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none"
+                />
+                <button
+                  onClick={() => addCustomInterest(category.key)}
+                  disabled={!customInputs[category.key].trim()}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                    customInputs[category.key].trim() 
+                      ? `bg-gradient-to-r ${category.color} text-white hover:shadow-lg` 
+                      : 'bg-gray-200 dark:bg-gray-600 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                  }`}>
+                  <Plus size={18} />
+                  Add
+                </button>
+              </div>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="sticky bottom-8 flex justify-center gap-4">
+        <button onClick={handleSave} disabled={totalSelected === 0 || isSaving}
+          className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
+            savedState 
+              ? 'bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600'
+              : totalSelected === 0 || isSaving
+                ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                : 'bg-gray-600 dark:bg-gray-700 text-white hover:bg-gray-700 dark:hover:bg-gray-600 hover:shadow-3xl'
+          }`}>
+          {isSaving ? (
+            <>
+              <div className="animate-spin">
+                <svg className="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              </div>
+              Saving...
+            </>
+          ) : savedState ? (
+            <>
+              <CheckCircle size={24} />
+              Saved!
+            </>
+          ) : (
+            <>
+              <Save size={24} />
+              Save Interests
+            </>
+          )}
+        </button>
+        <button onClick={handleGetRecommendations} disabled={totalSelected === 0 || isLoadingRecommendations}
+          className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
+            totalSelected === 0 || isLoadingRecommendations ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed' : 'gradient-bg text-white hover:shadow-3xl'
+          }`}>
+          {isLoadingRecommendations ? (
+            <>
+              <div className="animate-spin">
+                <svg className="w-6 h-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+              </div>
+              Processing...
+            </>
+          ) : (
+            <>
+              <Sparkles size={24} />
+              Get Recommendations
+            </>
+          )}
+        </button>
+      </motion.div>
+    </div>
+  )
+}
+
+export default InterestsPage
