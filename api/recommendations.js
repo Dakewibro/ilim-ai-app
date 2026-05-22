@@ -1,5 +1,5 @@
-// Vercel Serverless Function - Secure AI Recommendations
-// This runs on Vercel's servers, NOT in the browser
+// Optional serverless handler for secure AI recommendations
+// This runs on the server, not in the browser
 // API key is safe here!
 
 export default async function handler(req, res) {
@@ -21,10 +21,25 @@ export default async function handler(req, res) {
   const { userInterests, type } = req.body
 
   // Get API key from secure environment variable (not exposed to users)
-  const OPENAI_API_KEY = process.env.OPENAI_API_KEY
+  // IMPORTANT: Use OPENAI_API_KEY (NOT VITE_OPENAI_API_KEY)
+  // VITE_ prefix is ONLY for client-side variables in Vite
+  // Serverless functions run on the server and use process.env directly
+  const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim()
+
+  // Check for common mistake: VITE_OPENAI_API_KEY instead of OPENAI_API_KEY
+  if (process.env.VITE_OPENAI_API_KEY && !OPENAI_API_KEY) {
+    console.error('ERROR: Found VITE_OPENAI_API_KEY but need OPENAI_API_KEY')
+    console.error('Serverless functions need OPENAI_API_KEY (no VITE_ prefix)')
+    return res.status(500).json({
+      fallback: true,
+      error: 'Environment variable mismatch: Use OPENAI_API_KEY (not VITE_OPENAI_API_KEY) for serverless functions'
+    })
+  }
 
   if (!OPENAI_API_KEY) {
     console.log('No API key configured, client will use fallback')
+    console.log('Looking for: process.env.OPENAI_API_KEY')
+    console.log('If you set VITE_OPENAI_API_KEY, that won\'t work here - serverless functions need OPENAI_API_KEY')
     return res.status(200).json({ fallback: true })
   }
 
@@ -32,7 +47,6 @@ export default async function handler(req, res) {
     const systemPrompt = type === 'niche' ? getNicheSystemPrompt() : getPopularSystemPrompt()
     const userPrompt = buildEnhancedInterestsPrompt(userInterests, type)
 
-    // GENERATION PASS
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -45,48 +59,106 @@ export default async function handler(req, res) {
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
         ],
-        temperature: type === 'niche' ? 0.9 : 0.7,
-        max_tokens: type === 'niche' ? 3000 : 2000,
+        temperature: 0.8,
+        max_tokens: 1500,
         response_format: { type: "json_object" }
       })
     })
 
     if (!response.ok) {
-      const errorData = await response.text()
-      console.error('OpenAI API error:', response.status, errorData)
-      return res.status(500).json({ fallback: true, error: 'OpenAI API error' })
+      let errorDetails
+      try {
+        errorDetails = await response.json()
+      } catch (e) {
+        errorDetails = await response.text()
+      }
+
+      console.error('OpenAI API error:', {
+        status: response.status,
+        statusText: response.statusText,
+        error: errorDetails
+      })
+
+      // Return detailed error information for debugging
+      const errorMessage = typeof errorDetails === 'object'
+        ? (errorDetails.error?.message || JSON.stringify(errorDetails))
+        : errorDetails
+
+      return res.status(500).json({
+        fallback: true,
+        error: 'OpenAI API error',
+        status: response.status,
+        details: errorMessage
+      })
     }
 
     const data = await response.json()
-    let recommendations = JSON.parse(data.choices[0].message.content)
 
-    // SELF-REFLECTION PASS: Improve reasoning quality
-    recommendations = await improveReasoningQuality(recommendations, userInterests, OPENAI_API_KEY)
-    
+    // Check if response has the expected structure
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      console.error('Unexpected OpenAI response structure:', data)
+      return res.status(500).json({
+        fallback: true,
+        error: 'Unexpected response format from OpenAI',
+        received: data
+      })
+    }
+
+    // Parse the JSON content from the message
+    let recommendations
+    try {
+      const content = data.choices[0].message.content
+      recommendations = JSON.parse(content)
+
+      // Validate recommendations structure
+      if (!recommendations.recommendations || !Array.isArray(recommendations.recommendations)) {
+        console.error('Invalid recommendations format:', recommendations)
+        return res.status(500).json({
+          fallback: true,
+          error: 'Invalid recommendations format from OpenAI',
+          received: recommendations
+        })
+      }
+    } catch (parseError) {
+      console.error('Error parsing OpenAI JSON response:', parseError)
+      console.error('Raw content:', data.choices[0].message.content)
+      return res.status(500).json({
+        fallback: true,
+        error: 'Failed to parse OpenAI response as JSON',
+        parseError: parseError.message
+      })
+    }
+
     return res.status(200).json(recommendations)
   } catch (error) {
-    console.error('Error generating recommendations:', error)
-    return res.status(500).json({ fallback: true, error: error.message })
+    console.error('Error generating recommendations:', {
+      message: error.message,
+      name: error.name,
+      stack: error.stack
+    })
+    return res.status(500).json({
+      fallback: true,
+      error: error.message || 'Unknown error',
+      type: error.name
+    })
   }
 }
 
-// Enhanced system prompt for niche (hidden gems) recommendations
+// Optimized system prompt for niche (hidden gems) recommendations
 function getNicheSystemPrompt() {
-  return `You are a literary archaeologist who discovers hidden gems with emotional precision.
-
-Mission: Find books that PERFECTLY match the user's emotional interests.
+  return `You are a personalized book recommendation expert. You must return all responses as valid JSON. Find hidden gems that match user interests.
 
 CORE PRINCIPLES:
-1. Match 1-2 interests DEEPLY, not all interests shallowly
-2. Focus on emotional resonance, narrative patterns, and cognitive style
-3. Each book should have ONE strong primary connection
-4. Reasoning must be specific, conversational, and cite concrete book elements
+- Match 1-2 interests DEEPLY, not all shallowly
+- Be specific and concrete, not vague
+- Focus on WHY they'll love it, not plot details
+- Keep explanations concise but meaningful
 
 QUALITY STANDARDS:
-- Specific: "The protagonist's logical absurdity mirrors Grand Blue's escalation humor" 
+- Specific: "Deadpan British humor that escalates from silly to ridiculous"
 - NOT Vague: "The humor resonates with your interests"
-- Conversational: Write like a friend recommending to a friend
-- Concrete: Cite specific plot points, character traits, or writing techniques
+- Personal: Connect directly to their specific interests
+- Concise: 3 focused bullet points maximum
 
 Rules:
 1. COMPLETELY IGNORE New York Times Bestseller lists
@@ -97,88 +169,80 @@ Rules:
 6. Quality still matters - just not mainstream popularity
 7. Avoid obvious choices that everyone recommends
 
-Output Format: Return valid JSON with complete book information:
+You must respond in JSON format. OUTPUT FORMAT (JSON):
 {
   "recommendations": [
     {
-      "title": "Full Book Title",
+      "title": "Book Title",
       "author": "Author Name",
       "publishYear": 2020,
-      "pages": 320,
+      "pages": 300,
       "genre": ["Genre1", "Genre2"],
-      "description": "Compelling 2-3 sentence description that hooks the reader",
+      "description": "2-sentence hook that captures the book's essence",
       "rating": 4.2,
       "matchScore": 85,
-      "isbn": "1234567890",
-      "coverUrl": "https://covers.openlibrary.org/b/isbn/1234567890-L.jpg",
       "reasoning": {
-        "summary": "One powerful, specific sentence connecting the book to their PRIMARY interest match",
+        "summary": "One sentence: why this matches their PRIMARY interest specifically",
         "details": [
-          "Specific, concrete connection with plot/character example",
-          "How the emotional core resonates with their interest",
-          "Why this book fills that specific craving in their profile",
-          "What makes this book special for THEM, not everyone"
+          "Specific mood/atmosphere that matches [their exact interest]",
+          "Concrete writing style or narrative element they'll enjoy",
+          "Direct connection to [specific interest] with concrete example"
         ],
-        "matchedInterests": ["Primary Interest 1", "Secondary Interest 2"],
-        "primaryMatch": "Which interest this recommendation primarily serves"
+        "matchedInterests": ["Primary Interest", "Secondary Interest"],
+        "primaryMatch": "Which specific interest this serves"
       }
     }
   ]
 }
 
-Return exactly 4 recommendations, ranked by genuine interest match (not popularity).`
+You must return exactly 4 recommendations as JSON. Focus on personalization over quantity. Return valid JSON only.`
 }
 
 // Enhanced system prompt for popular recommendations
 function getPopularSystemPrompt() {
-  return `You are a curator who finds the BEST popular books with emotional precision.
-
-Mission: Recommend critically acclaimed, popular books that align with their emotional profile.
+  return `You are a personalized book recommendation expert. You must return all responses as valid JSON. Find popular books that match user interests.
 
 Same principles as niche recommendations:
 - Match 1-2 interests deeply
-- Be specific and conversational
-- Cite concrete book elements
-- Focus on emotional resonance
+- Be specific and concrete
+- Focus on personalization over quantity
+- Keep explanations concise but meaningful
 
 Rules:
-1. Consider Goodreads ratings (4.0+) and reader counts (50K+ ratings)
-2. Focus on award winners, bestsellers, and widely beloved books
-3. BUT still personalize - don't just recommend "everyone reads these"
-4. Match popular books to their SPECIFIC interests
-5. Mix recent releases (2020+) with modern classics (2010-2019)
-6. These should be "safe bets" that are proven quality
+1. Focus on books with 100,000+ ratings on Goodreads (popular/acclaimed)
+2. Include New York Times Bestsellers, Pulitzer Prize winners, major awards
+3. Prioritize books that are widely loved and critically acclaimed
+4. Look for books that readers say "Everyone should read this!"
+5. Quality AND popularity both matter
+6. Include modern classics and contemporary bestsellers
 
-Output Format: Return valid JSON with complete book information:
+You must respond in JSON format. OUTPUT FORMAT (JSON):
 {
   "recommendations": [
     {
-      "title": "Full Book Title",
+      "title": "Book Title",
       "author": "Author Name",
       "publishYear": 2020,
-      "pages": 320,
+      "pages": 300,
       "genre": ["Genre1", "Genre2"],
-      "description": "Compelling 2-3 sentence description that hooks the reader",
-      "rating": 4.5,
-      "matchScore": 88,
-      "isbn": "1234567890",
-      "coverUrl": "https://covers.openlibrary.org/b/isbn/1234567890-L.jpg",
+      "description": "2-sentence hook that captures the book's essence",
+      "rating": 4.2,
+      "matchScore": 85,
       "reasoning": {
-        "summary": "One powerful, specific sentence connecting the book to their PRIMARY interest match",
+        "summary": "One sentence: why this matches their PRIMARY interest specifically",
         "details": [
-          "Specific, concrete connection with plot/character example",
-          "How the emotional core resonates with their interest",
-          "Why this book fills that specific craving in their profile",
-          "What makes this book special for THEM, not everyone"
+          "Specific mood/atmosphere that matches [their exact interest]",
+          "Concrete writing style or narrative element they'll enjoy",
+          "Direct connection to [specific interest] with concrete example"
         ],
-        "matchedInterests": ["Primary Interest 1", "Secondary Interest 2"],
-        "primaryMatch": "Which interest this recommendation primarily serves"
+        "matchedInterests": ["Primary Interest", "Secondary Interest"],
+        "primaryMatch": "Which specific interest this serves"
       }
     }
   ]
 }
 
-Return exactly 2 recommendations.`
+You must return exactly 2 recommendations as JSON in the same format. Return valid JSON only.`
 }
 
 // Enhanced prompt building with emotional analysis
@@ -203,94 +267,21 @@ function buildEnhancedInterestsPrompt(userInterests, type) {
   
   if (!hasInterests) {
     return type === 'niche'
-      ? `This user hasn't set their interests yet. Recommend 4 diverse hidden gems across different genres that could help them discover what they love.`
-      : `This user hasn't set their interests yet. Recommend 2 popular, highly-rated books across different genres.`
+      ? `This user hasn't set their interests yet. Recommend 4 diverse hidden gems across different genres that could help them discover what they love. You must return your response as JSON.`
+      : `This user hasn't set their interests yet. Recommend 2 popular, highly-rated books across different genres. You must return your response as JSON.`
   }
 
   return `User Profile:
 ${interestsText}
 
-ANALYTICAL FRAMEWORK:
+PERSONALIZATION FOCUS:
+- Find ${type === 'niche' ? '4 hidden gems' : '2 popular books'} that match their specific interests
+- Focus on WHY they'll love it (mood, style, themes) not plot details
+- Match 1-2 interests deeply, not all shallowly
+- Be specific and concrete, not vague
+- Keep explanations concise but meaningful
 
-Step 1: Decompose each interest emotionally
-- What is the emotional core? (e.g., "Minecraft film" → warmth, exploration, creativity, peaceful world-building)
-- What narrative patterns? (adventure-focused, character-driven, low-stakes conflict)
-- What cognitive style? (whimsical, introspective, energetic)
-- 3-5 associative concepts/related themes
+${type === 'niche' ? 'Avoid mainstream bestsellers.' : 'Include acclaimed, popular books.'}
 
-Step 2: Identify 2-3 PRIMARY emotional themes across their profile
-- Don't force-match ALL interests to every book
-- Find the strongest patterns: unhinged humor? philosophical depth? warm adventure?
-- Each book should serve ONE primary theme with deep resonance
-
-Step 3: Recommend with precision
-- Match the PRIMARY theme deeply, not all themes shallowly
-- Be SPECIFIC: cite actual plot points, character quirks, writing techniques
-- Be CONVERSATIONAL: write like recommending to a friend
-- Be GENUINE: acknowledge what doesn't match if relevant
-
-${type === 'niche' ? 'Focus on OVERLOOKED books.' : 'Focus on POPULAR, acclaimed books.'}
-
-Generate ${type === 'niche' ? '4' : '2'} recommendations that resonate emotionally, not just tick interest boxes.`
+Generate personalized recommendations that speak directly to their interests. You must return your response as JSON.`
 }
-
-// Self-reflection function to improve reasoning quality
-async function improveReasoningQuality(recommendations, userInterests, apiKey) {
-  try {
-    const reflectionPrompt = `Review these recommendations you just generated:
-
-${JSON.stringify(recommendations, null, 2)}
-
-CRITICAL ANALYSIS:
-1. Are any reasoning statements vague or generic? (e.g., "philosophical undertones", "engaging storytelling")
-2. Are we forcing connections to ALL interests instead of 1-2 strong matches?
-3. Would a real human say these connections, or do they feel artificial?
-4. Are we citing specific book elements (plot points, character traits, scenes)?
-
-IMPROVEMENT TASK:
-For each recommendation, revise the reasoning to be:
-- More specific with concrete examples from the book
-- Focused on 1-2 core interests, not all
-- Conversational, enthusiastic, like a friend's recommendation
-- Longer and more thoughtful (at least 40 words per detail bullet)
-
-EXAMPLE TRANSFORMATION:
-
-Before: "The philosophical undertones invite reflective thought, aligning with your interest in philosophical discussions."
-
-After: "If you love digging into deep philosophical rabbit holes during discussions, this book delivers that same mental exploration through absurd thought experiments. The protagonist's escalating logical conclusions—starting reasonable, spiraling into hilarious absurdity—mirror the kind of 'what if?' thinking that makes philosophy engaging rather than dry."
-
-Return the improved recommendations in the same JSON format with enhanced reasoning.`
-
-    const reflectionResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`
-      },
-      body: JSON.stringify({
-        model: 'gpt-4o-mini',
-        messages: [
-          { role: 'system', content: 'You are a quality reviewer specializing in making AI reasoning more human-like, specific, and emotionally resonant.' },
-          { role: 'user', content: reflectionPrompt }
-        ],
-        temperature: 0.7,
-        max_tokens: 4000,
-        response_format: { type: "json_object" }
-      })
-    })
-
-    if (!reflectionResponse.ok) {
-      console.log('Reflection pass failed, returning original recommendations')
-      return recommendations
-    }
-
-    const reflectionData = await reflectionResponse.json()
-    return JSON.parse(reflectionData.choices[0].message.content)
-  } catch (error) {
-    console.error('Error in reflection pass:', error)
-    return recommendations
-  }
-}
-
-

@@ -1,19 +1,32 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useApp } from '../context/AppContext'
-import { User, BookOpen, Calendar, Award, TrendingUp, Clock, Heart, X, Save, Upload } from 'lucide-react'
+import { User, BookOpen, Calendar, Award, TrendingUp, Clock, Heart, X, Save, Upload, Sparkles, Loader } from 'lucide-react'
 
 const ProfilePage = () => {
-  const { user, setUser, myBooks, favoriteBooks, readBooks, readingTime, popularBooks, darkMode } = useApp()
+  const { user, setUser, myBooks, favoriteBooks, readBooks, readingTime, popularBooks, darkMode, generateBioSummary, aiFeaturesEnabled, bioSummaryMode } = useApp()
   const [showEditProfile, setShowEditProfile] = useState(false)
   const [editedUser, setEditedUser] = useState(user)
   const [avatarFile, setAvatarFile] = useState(null)
   const [avatarPreview, setAvatarPreview] = useState(null)
+  const [bioDraft, setBioDraft] = useState(user.aboutMe || '')
+  const [summaryDraft, setSummaryDraft] = useState(user.aiSummary || '')
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false)
+
+  useEffect(() => {
+    if (!showEditProfile) {
+      setEditedUser(user)
+      setBioDraft(user.aboutMe || '')
+      setSummaryDraft(user.aiSummary || '')
+    }
+  }, [user, showEditProfile])
 
   const handleOpenEdit = () => {
     setEditedUser(user) // Reset to current user data
     setAvatarFile(null)
     setAvatarPreview(null)
+    setBioDraft(user.aboutMe || '')
+    setSummaryDraft(user.aiSummary || '')
     setShowEditProfile(true)
   }
 
@@ -21,6 +34,8 @@ const ProfilePage = () => {
     setEditedUser(user) // Reset changes
     setAvatarFile(null)
     setAvatarPreview(null)
+    setBioDraft(user.aboutMe || '')
+    setSummaryDraft(user.aiSummary || '')
     setShowEditProfile(false)
   }
 
@@ -49,7 +64,12 @@ const ProfilePage = () => {
   }
 
   const handleSaveProfile = () => {
-    const updatedUser = { ...editedUser }
+    const updatedUser = {
+      ...editedUser,
+      aboutMe: bioDraft,
+      aiSummary: summaryDraft,
+      aiSummarySource: summaryDraft ? bioSummaryMode : '',
+    }
     
     // If a new avatar file was uploaded, use the preview URL (in a real app, you'd upload to a server)
     if (avatarPreview && avatarPreview !== 'PDF') {
@@ -61,6 +81,24 @@ const ProfilePage = () => {
     setAvatarFile(null)
     setAvatarPreview(null)
   }
+
+  const handleGenerateSummary = async () => {
+    if (!bioDraft.trim()) {
+      alert('Please write something in your bio first!')
+      return
+    }
+
+    setIsGeneratingSummary(true)
+    try {
+      const summary = await generateBioSummary(bioDraft)
+      setSummaryDraft(summary)
+    } catch (error) {
+      console.error('Error generating summary:', error)
+      alert('Failed to generate summary. Please try again later.')
+    } finally {
+      setIsGeneratingSummary(false)
+    }
+  }
   const totalReadingSeconds = Object.values(readingTime).reduce((sum, time) => sum + time, 0)
   const totalReadingHours = Math.floor(totalReadingSeconds / 3600)
   const totalReadingMinutes = Math.floor((totalReadingSeconds % 3600) / 60)
@@ -68,17 +106,37 @@ const ProfilePage = () => {
   const avgRating = favoriteBooksList.length > 0 ? (favoriteBooksList.reduce((sum, book) => sum + book.rating, 0) / favoriteBooksList.length).toFixed(1) : 0
 
   const stats = [
-    { icon: BookOpen, label: 'Books Read', value: readBooks.length, color: 'from-blue-400 to-cyan-500' },
-    { icon: Heart, label: 'Favorites', value: favoriteBooks.length, color: 'from-red-400 to-pink-500' },
-    { icon: Clock, label: 'Reading Time', value: `${totalReadingHours}h ${totalReadingMinutes}m`, color: 'from-green-400 to-emerald-500' },
-    { icon: TrendingUp, label: 'Day Streak', value: user.readingStreak, color: 'from-orange-400 to-yellow-500' }
+    { icon: BookOpen, label: 'Books Read', value: readBooks.length, color: 'from-sky-700 to-beige-700' },
+    { icon: Heart, label: 'Favorites', value: favoriteBooks.length, color: 'from-accent-700 to-lavender-700' },
+    { icon: Clock, label: 'Reading Time', value: `${totalReadingHours}h ${totalReadingMinutes}m`, color: 'from-mint-700 to-olive-700' },
+    { icon: TrendingUp, label: 'Day Streak', value: user.readingStreak, color: 'from-primary-700 to-accent-700' }
   ]
 
   const achievements = [
-    { icon: Award, title: 'Early Adopter', description: 'Joined during beta', earned: true, color: 'from-purple-400 to-indigo-500' },
-    { icon: BookOpen, title: 'Bookworm', description: 'Read 10+ books', earned: readBooks.length >= 10, color: 'from-blue-400 to-cyan-500' },
-    { icon: TrendingUp, title: 'Focused Reader', description: '7+ day streak', earned: user.readingStreak >= 7, color: 'from-green-400 to-emerald-500' },
-    { icon: Heart, title: 'Curator', description: '20+ favorites', earned: favoriteBooks.length >= 20, color: 'from-red-400 to-pink-500' }
+    {
+      icon: Award,
+      title: 'Early Adopter',
+      description: 'Joined during beta',
+      earned: true,
+      color: 'from-lavender-300 to-sky-300',
+      textClass: 'text-cafeEscuro',
+      descriptionClass: 'text-cafeEscuro/75',
+      unlockedClass: 'text-primary-800',
+      iconClass: 'text-primary-800',
+    },
+    { icon: BookOpen, title: 'Bookworm', description: 'Read 10+ books', earned: readBooks.length >= 10, color: 'from-sky-700 to-beige-700' },
+    {
+      icon: TrendingUp,
+      title: 'Focused Reader',
+      description: '7+ day streak',
+      earned: user.readingStreak >= 7,
+      color: 'from-mint-300 to-sky-300',
+      textClass: 'text-cafeEscuro',
+      descriptionClass: 'text-cafeEscuro/75',
+      unlockedClass: 'text-olive-800',
+      iconClass: 'text-olive-800',
+    },
+    { icon: Heart, title: 'Curator', description: '20+ favorites', earned: favoriteBooks.length >= 20, color: 'from-accent-700 to-primary-800' }
   ]
 
   return (
@@ -89,7 +147,7 @@ const ProfilePage = () => {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={handleCloseEdit}>
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className={`${darkMode ? 'bg-gray-800 text-white' : 'bg-white'} rounded-2xl p-8 max-w-md w-full max-h-[90vh] overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
+              className={`${darkMode ? 'bg-gray-900 text-white border-white/10' : 'bg-beige-50/96 text-cafeEscuro border-white/75'} rounded-[30px] border p-8 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-soft backdrop-blur-xl`} onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">Edit Profile</h2>
                 <button onClick={handleCloseEdit} className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`}>
@@ -148,13 +206,58 @@ const ProfilePage = () => {
                     className="input-field"
                     placeholder="Or use the upload button above" />
                 </div>
+                <div className="pt-2">
+                  <label className={`block text-sm font-medium ${darkMode ? 'text-gray-300' : 'text-gray-700'} mb-2`}>About Me (Bio)</label>
+                  <textarea
+                    value={bioDraft}
+                    onChange={(e) => setBioDraft(e.target.value)}
+                    className="input-field min-h-[120px] resize-y"
+                    placeholder="Share your story, favorite reads, and media interests..."
+                  />
+                  <button
+                    type="button"
+                    onClick={handleGenerateSummary}
+                    disabled={isGeneratingSummary || !bioDraft.trim()}
+                    className={`mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-button font-medium transition-all ${
+                      isGeneratingSummary || !bioDraft.trim()
+                        ? 'bg-beige-300 text-beige-700 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-primary-700 to-accent-700 text-white hover:from-primary-800 hover:to-accent-800 shadow-softer'
+                    }`}
+                  >
+                    {isGeneratingSummary ? (
+                      <>
+                        <Loader size={18} className="animate-spin" />
+                        Generating Summary...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles size={18} />
+                        Generate Profile Summary
+                      </>
+                    )}
+                  </button>
+                  <p className={`mt-2 text-xs ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                    {aiFeaturesEnabled
+                      ? 'Optional AI summary is enabled for this build when backend functions are available.'
+                      : 'Static demo mode is active. Summary generation stays local until optional backend functions are enabled.'}
+                  </p>
+                  {summaryDraft && (
+                    <div className={`mt-4 p-4 rounded-[22px] ${darkMode ? 'bg-primary-900/30 border border-primary-700' : 'bg-primary-50 border border-primary-200'}`}>
+                      <h4 className={`font-semibold mb-2 flex items-center gap-2 ${darkMode ? 'text-primary-300' : 'text-primary-800'}`}>
+                        <Sparkles size={16} />
+                        {bioSummaryMode === 'api' ? 'AI Summary Preview' : 'Profile Summary Preview'}
+                      </h4>
+                      <p className={`${darkMode ? 'text-primary-200' : 'text-primary-700'}`}>{summaryDraft}</p>
+                    </div>
+                  )}
+                </div>
                 <div className="flex gap-3 pt-4">
                   <button type="button" onClick={handleCloseEdit}
                     className={`flex-1 px-6 py-3 ${darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'} rounded-lg font-medium transition-all`}>
                     Cancel
                   </button>
                   <button type="submit"
-                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-lg font-medium hover:from-primary-600 hover:to-accent-600 transition-all">
+                    className="flex-1 flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-700 to-accent-700 text-white rounded-button font-medium hover:from-primary-800 hover:to-accent-800 transition-all shadow-softer">
                     <Save size={18} />
                     Save Changes
                   </button>
@@ -164,11 +267,11 @@ const ProfilePage = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="card p-8">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell p-8">
         <div className="flex flex-col md:flex-row items-center gap-8">
           <motion.div whileHover={{ scale: 1.05 }} className="relative">
             <img src={user.avatar} alt={user.name} className="w-32 h-32 rounded-full ring-4 ring-primary-500" />
-            <div className="absolute -bottom-2 -right-2 w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+            <div className="absolute -bottom-2 -right-2 w-12 h-12 bg-gradient-to-br from-primary-700 to-accent-700 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
               {user.readingStreak}
             </div>
           </motion.div>
@@ -182,7 +285,7 @@ const ProfilePage = () => {
               </div>
             </div>
           </div>
-          <button onClick={handleOpenEdit} className="px-6 py-3 bg-gradient-to-r from-primary-500 to-accent-500 text-white rounded-lg font-medium hover:from-primary-600 hover:to-accent-600 transition-all">
+          <button onClick={handleOpenEdit} className="btn-primary">
             Edit Profile
           </button>
         </div>
@@ -193,7 +296,7 @@ const ProfilePage = () => {
           const Icon = stat.icon
           return (
             <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }} whileHover={{ scale: 1.05 }} className="card p-6">
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center mb-4`}>
+              <div className={`w-12 h-12 rounded-card bg-gradient-to-br ${stat.color} flex items-center justify-center mb-4 shadow-softer`}>
                 <Icon className="text-white" size={24} />
               </div>
               <div className="text-3xl font-bold mb-1">{stat.value}</div>
@@ -202,6 +305,36 @@ const ProfilePage = () => {
           )
         })}
       </div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card p-8">
+        <h2 className="text-2xl font-bold mb-4">About Me</h2>
+        {user.aboutMe ? (
+          <div className="space-y-4">
+            <div>
+              <h3 className={`font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>Bio</h3>
+              <p className={`whitespace-pre-line ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>{user.aboutMe}</p>
+            </div>
+            {user.aiSummary && (
+              <div className={`p-4 rounded-[22px] ${darkMode ? 'bg-primary-900/30 border border-primary-700' : 'bg-primary-50 border border-primary-200'}`}>
+                <h3 className={`font-semibold mb-2 flex items-center gap-2 ${darkMode ? 'text-primary-300' : 'text-primary-800'}`}>
+                  <Sparkles size={18} />
+                  {user.aiSummarySource === 'api' ? 'AI Summary of Interests' : 'Profile Summary'}
+                </h3>
+                <p className={`${darkMode ? 'text-primary-200' : 'text-primary-700'}`}>{user.aiSummary}</p>
+                {user.aiSummarySource !== 'api' && (
+                  <p className={`mt-2 text-xs ${darkMode ? 'text-primary-200' : 'text-primary-700'}`}>
+                    Saved in static demo mode without calling an external API.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className={`${darkMode ? 'text-gray-400' : 'text-gray-500'} italic`}>
+            No bio added yet. Click "Edit Profile" to share more about yourself.
+          </p>
+        )}
+      </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="card p-8">
         <h2 className="text-2xl font-bold mb-6">Reading Insights</h2>
@@ -231,12 +364,14 @@ const ProfilePage = () => {
             return (
               <motion.div key={index} whileHover={{ scale: achievement.earned ? 1.05 : 1 }}
                 className={`p-6 rounded-xl border-2 transition-all ${
-                  achievement.earned ? `bg-gradient-to-br ${achievement.color} text-white border-transparent shadow-lg` : darkMode ? 'bg-gray-700 text-gray-500 border-gray-600' : 'bg-gray-100 text-gray-400 border-gray-300'
+                  achievement.earned
+                    ? `bg-gradient-to-br ${achievement.color} ${achievement.textClass || 'text-white'} border-transparent shadow-lg`
+                    : darkMode ? 'bg-gray-700 text-gray-500 border-gray-600' : 'bg-gray-100 text-gray-400 border-gray-300'
                 }`}>
-                <Icon size={32} className="mb-3" />
+                <Icon size={32} className={`mb-3 ${achievement.earned ? achievement.iconClass || 'text-white' : ''}`} />
                 <h3 className="font-bold mb-1">{achievement.title}</h3>
-                <p className={`text-sm ${achievement.earned ? 'text-white/90' : darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{achievement.description}</p>
-                {achievement.earned && <div className="mt-3 text-xs font-semibold">✓ UNLOCKED</div>}
+                <p className={`text-sm ${achievement.earned ? achievement.descriptionClass || 'text-white/90' : darkMode ? 'text-gray-400' : 'text-gray-500'}`}>{achievement.description}</p>
+                {achievement.earned && <div className={`mt-3 text-xs font-semibold ${achievement.unlockedClass || ''}`}>✓ UNLOCKED</div>}
               </motion.div>
             )
           })}
@@ -251,7 +386,7 @@ const ProfilePage = () => {
             if (!book) return null
             return (
               <motion.div key={index} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.1 }}
-                className={`flex items-center gap-4 p-4 ${darkMode ? 'bg-gray-700' : 'bg-gray-50'} rounded-lg`}>
+                className={`flex items-center gap-4 p-4 ${darkMode ? 'bg-gray-700' : 'bg-beige-50/95'} rounded-[22px]`}>
                 <BookOpen className="text-primary-600" size={24} />
                 <div className="flex-1">
                   <div className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-900'}`}>{book.title}</div>

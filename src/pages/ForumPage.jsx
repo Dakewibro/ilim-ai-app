@@ -1,15 +1,15 @@
 import React, { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useApp } from '../context/AppContext'
-import { MessageSquare, ThumbsUp, ThumbsDown, Send, PlusCircle, X, BookOpen, ChevronDown, ChevronUp } from 'lucide-react'
+import { MessageSquare, ThumbsUp, ThumbsDown, Send, PlusCircle, X, BookOpen, Mail, Sparkles } from 'lucide-react'
 
 const ForumPage = () => {
-  const { forumPosts, addForumPost, voteOnPost, addReplyToPost, userVotes, readBooks, popularBooks, darkMode } = useApp()
+  const { forumPosts, addForumPost, voteOnPost, userVotes, readBooks, popularBooks, darkMode, getUserProfile } = useApp()
   const [showCreatePost, setShowCreatePost] = useState(false)
   const [newPost, setNewPost] = useState({ bookId: '', title: '', content: '' })
-  const [expandedReplies, setExpandedReplies] = useState({})
-  const [replyInputs, setReplyInputs] = useState({})
   const readBooksList = popularBooks.filter(book => readBooks.includes(book.id))
+  const [selectedProfile, setSelectedProfile] = useState(null)
+  const [showProfileModal, setShowProfileModal] = useState(false)
 
   const handleCreatePost = (e) => {
     e.preventDefault()
@@ -34,34 +34,37 @@ const ForumPage = () => {
     return date.toLocaleDateString()
   }
 
-  const toggleReplies = (postId) => {
-    setExpandedReplies(prev => ({ ...prev, [postId]: !prev[postId] }))
-  }
-
-  const handleAddReply = (postId) => {
-    const replyContent = replyInputs[postId]?.trim()
-    if (replyContent) {
-      addReplyToPost(postId, replyContent)
-      setReplyInputs(prev => ({ ...prev, [postId]: '' }))
+  const handleAvatarClick = (authorName) => {
+    const profile = getUserProfile(authorName)
+    if (profile) {
+      setSelectedProfile(profile)
+      setShowProfileModal(true)
+    } else {
+      setSelectedProfile({
+        name: authorName,
+        avatar: 'https://i.pravatar.cc/150?u=unknown',
+        email: 'hidden',
+      })
+      setShowProfileModal(true)
     }
   }
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell text-center">
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl gradient-bg">
+          <div className="icon-well gradient-bg text-white">
             <MessageSquare className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4 text-center">Discussion Forum</h1>
-        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-gray-600'} text-center max-w-2xl mx-auto`}>Share your thoughts and discuss books with fellow readers</p>
+        <h1 className="text-4xl font-semibold mb-4 text-center">Discussion Forum</h1>
+        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} text-center max-w-2xl mx-auto`}>Share your thoughts and discuss books with fellow readers</p>
       </motion.div>
 
       <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="flex justify-center">
         <button onClick={() => setShowCreatePost(true)} disabled={readBooksList.length === 0}
           className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-lg transition-all duration-300 transform hover:scale-105 ${
-            readBooksList.length === 0 ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'gradient-bg text-white hover:shadow-2xl'
+            readBooksList.length === 0 ? 'bg-beige-300 text-beige-700 cursor-not-allowed' : 'bg-primary-700 text-white hover:bg-primary-800 hover:shadow-2xl'
           }`}>
           <PlusCircle size={24} />
           Create Discussion
@@ -69,12 +72,12 @@ const ForumPage = () => {
       </motion.div>
 
       {readBooksList.length === 0 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`card p-6 text-center ${darkMode ? 'bg-yellow-900/20 border border-yellow-700' : 'bg-yellow-50 border border-yellow-200'}`}>
-          <p className={darkMode ? 'text-gray-300' : 'text-gray-700'}>
-            📚 You need to read at least one book before creating a discussion. Start reading from our{' '}
-            <a href="/popular" className="text-primary-500 font-bold hover:underline">popular books</a>!
-          </p>
-        </motion.div>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={`card p-6 text-center ${darkMode ? 'bg-yellow-900/20 border border-yellow-700' : 'bg-white/80 border border-primary-200'}`}>
+            <p className={darkMode ? 'text-gray-300' : 'text-gray-700'}>
+              📚 You need to read at least one book before creating a discussion. Start reading from our{' '}
+            <a href="/popular" className="text-primary-700 font-bold hover:underline">popular books</a>!
+            </p>
+          </motion.div>
       )}
 
       <AnimatePresence>
@@ -82,7 +85,7 @@ const ForumPage = () => {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowCreatePost(false)}>
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className={`${darkMode ? 'bg-gray-800 text-white' : 'bg-white'} rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
+              className={`${darkMode ? 'bg-gray-800 text-white' : 'bg-beige-50/96 text-cafeEscuro border border-white/75 shadow-soft backdrop-blur-xl'} rounded-[30px] p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">Create Discussion</h2>
                 <button onClick={() => setShowCreatePost(false)} className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`}>
@@ -119,6 +122,84 @@ const ForumPage = () => {
         )}
       </AnimatePresence>
 
+      <AnimatePresence>
+        {showProfileModal && selectedProfile && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
+            onClick={() => setShowProfileModal(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className={`${darkMode ? 'bg-gray-800 text-white' : 'bg-beige-50/96 text-cafeEscuro border border-white/75 shadow-soft backdrop-blur-xl'} rounded-[30px] p-8 max-w-md w-full max-h-[90vh] overflow-y-auto`}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold">Profile</h2>
+                <button
+                  onClick={() => setShowProfileModal(false)}
+                  className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`}
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                <div className="flex flex-col items-center text-center">
+                  <img
+                    src={selectedProfile.avatar}
+                    alt={selectedProfile.name}
+                    className="w-24 h-24 rounded-full ring-4 ring-primary-500 object-cover mb-4"
+                  />
+                  <h3 className="text-2xl font-bold">{selectedProfile.name}</h3>
+                  {selectedProfile.email && selectedProfile.email !== 'hidden' ? (
+                    <div className={`flex items-center gap-2 mt-2 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <Mail size={16} />
+                      <span className="text-sm">{selectedProfile.email}</span>
+                    </div>
+                  ) : (
+                    <p className={`text-sm mt-2 ${darkMode ? 'text-gray-500' : 'text-gray-500'}`}>
+                      Email hidden for privacy
+                    </p>
+                  )}
+                </div>
+
+                {selectedProfile.aboutMe && (
+                  <div>
+                    <h4 className={`font-semibold mb-2 ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>About Me</h4>
+                    <p className={`whitespace-pre-line ${darkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                      {selectedProfile.aboutMe}
+                    </p>
+                  </div>
+                )}
+
+                {selectedProfile.aiSummary && (
+                  <div className={`p-4 rounded-lg ${darkMode ? 'bg-purple-900/30 border border-purple-700' : 'bg-purple-50 border border-purple-200'}`}>
+                    <h4 className={`font-semibold mb-2 flex items-center gap-2 ${darkMode ? 'text-purple-300' : 'text-purple-800'}`}>
+                      <Sparkles size={18} />
+                      AI Summary of Interests
+                    </h4>
+                    <p className={`${darkMode ? 'text-purple-200' : 'text-purple-700'}`}>
+                      {selectedProfile.aiSummary}
+                    </p>
+                  </div>
+                )}
+
+                {!selectedProfile.aboutMe && !selectedProfile.aiSummary && (
+                  <p className={`text-center ${darkMode ? 'text-gray-400' : 'text-gray-500'} italic`}>
+                    No bio information shared yet.
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="space-y-6">
         {forumPosts.length === 0 ? (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-12 text-center">
@@ -131,7 +212,12 @@ const ForumPage = () => {
             <motion.div key={post.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.1 }}
               className="card p-6 hover:shadow-xl transition-shadow">
               <div className="flex items-start gap-4 mb-4">
-                <img src={post.avatar} alt={post.author} className="w-12 h-12 rounded-full ring-2 ring-primary-500" />
+                <button
+                  onClick={() => handleAvatarClick(post.author)}
+                  className="hover:ring-4 hover:ring-primary-300 rounded-full transition-all"
+                >
+                  <img src={post.avatar} alt={post.author} className="w-12 h-12 rounded-full ring-2 ring-primary-500" />
+                </button>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
                     <h3 className="font-bold text-lg">{post.author}</h3>

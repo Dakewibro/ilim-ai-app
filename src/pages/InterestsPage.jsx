@@ -21,13 +21,13 @@ const InterestsPage = () => {
   const navigate = useNavigate()
 
   const categories = [
-    { key: 'films', label: 'Films & Movies', icon: Film, color: 'from-red-400 to-pink-500' },
-    { key: 'anime', label: 'Anime & Manga', icon: Tv, color: 'from-purple-400 to-indigo-500' },
-    { key: 'games', label: 'Video Games', icon: Gamepad2, color: 'from-blue-400 to-cyan-500' },
-    { key: 'socialMedia', label: 'Social Media Content', icon: Share2, color: 'from-green-400 to-emerald-500' },
-    { key: 'hobbies', label: 'Hobbies & Activities', icon: Heart, color: 'from-orange-400 to-yellow-500' },
-    { key: 'genres', label: 'Book Genres', icon: BookType, color: 'from-pink-400 to-rose-500' },
-    { key: 'miscellaneous', label: 'Miscellaneous Vibes', icon: Zap, color: 'from-indigo-400 to-purple-500' },
+    { key: 'films', label: 'Films & Movies', icon: Film, color: 'from-accent-700 to-lavender-700' },
+    { key: 'anime', label: 'Anime & Manga', icon: Tv, color: 'from-primary-700 to-lavender-800', iconColor: 'text-white' },
+    { key: 'games', label: 'Video Games', icon: Gamepad2, color: 'from-sky-700 to-beige-700' },
+    { key: 'socialMedia', label: 'Social Media Content', icon: Share2, color: 'from-sky-700 to-primary-700', iconColor: 'text-white' },
+    { key: 'hobbies', label: 'Hobbies & Activities', icon: Heart, color: 'from-primary-700 to-accent-700' },
+    { key: 'genres', label: 'Book Genres', icon: BookType, color: 'from-accent-700 to-sky-700', iconColor: 'text-white' },
+    { key: 'miscellaneous', label: 'Miscellaneous Vibes', icon: Zap, color: 'from-beige-800 to-cafeEscuro' },
   ]
 
   const toggleInterest = (category, item) => {
@@ -85,19 +85,19 @@ const InterestsPage = () => {
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell text-center">
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl gradient-bg">
+          <div className="icon-well gradient-bg text-white">
             <Sparkles className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4 dark:text-white">Tell Us What You Love</h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+        <h1 className="text-4xl font-semibold mb-4 dark:text-white">Tell Us What You Love</h1>
+        <p className="text-xl text-cafeEscuro/70 dark:text-gray-300 max-w-2xl mx-auto">
           Select your interests across different categories. We'll use this to recommend books that match your taste.
         </p>
         {totalSelected > 0 && (
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 rounded-full font-medium">
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-primary-100/90 dark:bg-primary-900 text-primary-800 dark:text-primary-300 rounded-full font-medium">
             <Sparkles size={16} />
             {totalSelected} interests selected
           </motion.div>
@@ -115,7 +115,7 @@ const InterestsPage = () => {
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={`p-3 rounded-xl bg-gradient-to-br ${category.color}`}>
-                    <Icon className="text-white" size={24} />
+                    <Icon className={category.iconColor || 'text-white'} size={24} />
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold dark:text-white">{category.label}</h2>
@@ -130,7 +130,7 @@ const InterestsPage = () => {
                     <motion.button key={index} whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                       onClick={() => toggleInterest(category.key, item)}
                       className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                        isSelected ? `bg-gradient-to-r ${category.color} text-white shadow-lg` : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                        isSelected ? `bg-gradient-to-r ${category.color} text-white shadow-soft` : 'bg-white/75 dark:bg-gray-700 text-cafeEscuro dark:text-gray-300 hover:bg-white dark:hover:bg-gray-600'
                       }`}>
                       {item}
                     </motion.button>
@@ -139,7 +139,7 @@ const InterestsPage = () => {
                 {/* Show custom interests with remove button */}
                 {localInterests[category.key]?.filter(item => !interestCategories[category.key].includes(item)).map((item, index) => (
                   <motion.div key={`custom-${index}`} initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-gradient-to-r ${category.color} text-white shadow-lg`}>
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium bg-gradient-to-r ${category.color} text-white shadow-soft`}>
                     <span>{item}</span>
                     <button onClick={() => removeCustomInterest(category.key, item)} className="hover:bg-white/20 rounded-full p-1">
                       <X size={14} />
@@ -163,7 +163,7 @@ const InterestsPage = () => {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
                     customInputs[category.key].trim() 
                       ? `bg-gradient-to-r ${category.color} text-white hover:shadow-lg` 
-                      : 'bg-gray-200 dark:bg-gray-600 text-gray-400 dark:text-gray-500 cursor-not-allowed'
+                      : 'bg-beige-200 dark:bg-gray-600 text-beige-700 dark:text-gray-500 cursor-not-allowed'
                   }`}>
                   <Plus size={18} />
                   Add
@@ -178,10 +178,10 @@ const InterestsPage = () => {
         <button onClick={handleSave} disabled={totalSelected === 0 || isSaving}
           className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
             savedState 
-              ? 'bg-green-600 dark:bg-green-700 text-white hover:bg-green-700 dark:hover:bg-green-600'
+              ? 'bg-olive-600 dark:bg-olive-700 text-white hover:bg-olive-700 dark:hover:bg-olive-600'
               : totalSelected === 0 || isSaving
-                ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                : 'bg-gray-600 dark:bg-gray-700 text-white hover:bg-gray-700 dark:hover:bg-gray-600 hover:shadow-3xl'
+                ? 'bg-beige-300 dark:bg-gray-700 text-beige-700 dark:text-gray-400 cursor-not-allowed'
+                : 'bg-white/90 dark:bg-gray-800 text-cafeEscuro dark:text-white hover:bg-white dark:hover:bg-gray-700 hover:shadow-3xl'
           }`}>
           {isSaving ? (
             <>
@@ -207,7 +207,7 @@ const InterestsPage = () => {
         </button>
         <button onClick={handleGetRecommendations} disabled={totalSelected === 0 || isLoadingRecommendations}
           className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
-            totalSelected === 0 || isLoadingRecommendations ? 'bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed' : 'gradient-bg text-white hover:shadow-3xl'
+            totalSelected === 0 || isLoadingRecommendations ? 'bg-beige-300 dark:bg-gray-700 text-beige-700 dark:text-gray-400 cursor-not-allowed' : 'bg-primary-700 text-white hover:bg-primary-800 hover:shadow-3xl'
           }`}>
           {isLoadingRecommendations ? (
             <>

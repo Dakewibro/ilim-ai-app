@@ -21,23 +21,23 @@ const ReviewsPage = () => {
 
   const getReviewerBadgeColor = (type) => {
     switch (type) {
-      case 'Book Critic': return 'from-purple-400 to-indigo-500'
-      case 'Psychology Expert': return 'from-blue-400 to-cyan-500'
-      case 'Literary Critic': return 'from-pink-400 to-rose-500'
-      default: return 'from-gray-400 to-gray-500'
+      case 'Book Critic': return 'from-lavender-700 to-accent-800'
+      case 'Psychology Expert': return 'from-sky-700 to-beige-700'
+      case 'Literary Critic': return 'from-accent-700 to-primary-800'
+      default: return 'from-mint-700 to-olive-700'
     }
   }
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell text-center">
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl gradient-bg">
+          <div className="icon-well gradient-bg text-white">
             <FileText className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4 text-center">Expert Reviews</h1>
-        <p className="text-xl text-gray-600 text-center max-w-2xl mx-auto">
+        <h1 className="text-4xl font-semibold mb-4 text-center">Expert Reviews</h1>
+        <p className="text-xl text-cafeEscuro/70 text-center max-w-2xl mx-auto">
           Read professional reviews from book critics, experts, and passionate readers
         </p>
       </motion.div>
@@ -54,7 +54,7 @@ const ReviewsPage = () => {
               {reviewTypes.map(type => (
                 <button key={type} onClick={() => setFilterType(type)}
                   className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                    filterType === type ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    filterType === type ? 'bg-gradient-to-r from-primary-700 to-accent-700 text-white shadow-soft' : 'bg-white/78 text-cafeEscuro hover:bg-white'
                   }`}>
                   {type}
                 </button>
@@ -73,8 +73,8 @@ const ReviewsPage = () => {
       </motion.div>
 
       <div className="flex justify-between items-center">
-        <p className="text-gray-600">
-          Showing <span className="font-bold text-gray-900">{sortedReviews.length}</span> reviews
+        <p className="text-cafeEscuro/70">
+          Showing <span className="font-bold text-cafeEscuro">{sortedReviews.length}</span> reviews
         </p>
       </div>
 
@@ -94,24 +94,24 @@ const ReviewsPage = () => {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm text-gray-500 mb-1">
+                <div className="text-sm text-cafeEscuro/55 mb-1">
                   {new Date(review.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                 </div>
                 <div className="flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={16} className={i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'} />
+                    <Star key={i} size={16} className={i < review.rating ? 'text-primary-500 fill-primary-500' : 'text-beige-300'} />
                   ))}
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 mb-4 px-4 py-2 bg-gray-50 rounded-lg">
+            <div className="flex items-center gap-2 mb-4 px-4 py-2 bg-beige-100/80 rounded-input">
               <BookOpen size={18} className="text-primary-600" />
-              <span className="font-medium text-gray-900">{review.bookTitle}</span>
+              <span className="font-medium text-cafeEscuro">{review.bookTitle}</span>
             </div>
-            <h2 className="text-xl font-bold mb-3 text-gray-900">{review.title}</h2>
-            <p className="text-gray-700 mb-4 leading-relaxed">{review.content}</p>
+            <h2 className="text-xl font-bold mb-3 text-cafeEscuro">{review.title}</h2>
+            <p className="text-cafeEscuro/75 mb-4 leading-relaxed">{review.content}</p>
             <div className="flex items-center gap-4 pt-4 border-t">
-              <button className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+              <button className="flex items-center gap-2 px-4 py-2 rounded-button bg-white/80 text-cafeEscuro hover:bg-white transition-colors shadow-softer">
                 <ThumbsUp size={18} />
                 <span className="font-medium">{review.likes}</span>
                 <span className="text-sm">Helpful</span>
@@ -125,4 +125,3 @@ const ReviewsPage = () => {
 }
 
 export default ReviewsPage
-

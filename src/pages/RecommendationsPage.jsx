@@ -21,23 +21,22 @@ const RecommendationsPage = () => {
   const popularRecs = recommendations.filter(r => r.type === 'popular')
 
   const getMatchColor = (score) => {
-    if (score >= 90) return 'from-green-400 to-emerald-500'
-    if (score >= 80) return 'from-blue-400 to-cyan-500'
-    if (score >= 70) return 'from-yellow-400 to-orange-500'
-    return 'from-gray-400 to-gray-500'
+    if (score >= 90) return 'from-olive-700 to-primary-700'
+    if (score >= 80) return 'from-primary-800 to-beige-700'
+    if (score >= 70) return 'from-primary-700 to-accent-700'
+    return 'from-beige-700 to-cafeEscuro'
   }
 
   return (
     <div className="max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell text-center">
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl gradient-bg">
+          <div className="icon-well gradient-bg text-white">
             <Sparkles className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4">Your Personalized Recommendations</h1>
-        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-gray-600'} max-w-2xl mx-auto`}>
+        <h1 className="text-4xl font-semibold mb-4">Your Personalized Recommendations</h1>
+        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} max-w-2xl mx-auto`}>
           We've curated both hidden gems and popular favorites just for you.
         </p>
       </motion.div>
@@ -57,7 +56,7 @@ const RecommendationsPage = () => {
           {nicheRecs.length > 0 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-gradient-to-br from-purple-400 to-indigo-500 rounded-xl">
+                <div className="p-3 bg-gradient-to-br from-accent-400 to-accent-600 rounded-card shadow-softer">
                   <Gem className="text-white" size={24} />
                 </div>
                 <div>
@@ -89,7 +88,7 @@ const RecommendationsPage = () => {
           {popularRecs.length > 0 && (
             <div className="space-y-6">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-gradient-to-br from-orange-400 to-yellow-500 rounded-xl">
+                <div className="p-3 bg-gradient-to-br from-primary-400 to-primary-600 rounded-card shadow-softer">
                   <TrendingUp className="text-white" size={24} />
                 </div>
                 <div>
@@ -122,14 +121,17 @@ const RecommendationsPage = () => {
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             transition={{ delay: 0.5 }}
-            className="card p-8 gradient-bg text-white text-center"
+            className="page-shell p-8 text-white text-center overflow-hidden"
           >
+            <div className="absolute inset-0 gradient-bg opacity-95" />
+            <div className="relative z-10">
             <TrendingUp size={48} className="mx-auto mb-4" />
             <h3 className="text-2xl font-bold mb-2">Want More Recommendations?</h3>
             <p className="mb-6">Update your interests to discover even more books tailored to your taste.</p>
-            <a href="/interests" className="inline-block px-8 py-3 bg-white text-primary-600 rounded-lg font-bold hover:bg-gray-100 transition-all">
+            <a href="/interests" className="inline-block px-8 py-3 bg-white text-cafeEscuro rounded-button font-bold hover:bg-calcarioCream transition-all">
               Update Interests
             </a>
+            </div>
           </motion.div>
         </>
       )}
@@ -140,10 +142,10 @@ const RecommendationsPage = () => {
 // Reusable Recommendation Card Component
 const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, darkMode, feedback, onFeedback }) => {
   const getMatchColor = (score) => {
-    if (score >= 90) return 'from-green-400 to-emerald-500'
-    if (score >= 80) return 'from-blue-400 to-cyan-500'
-    if (score >= 70) return 'from-yellow-400 to-orange-500'
-    return 'from-gray-400 to-gray-500'
+    if (score >= 90) return 'from-olive-700 to-primary-700'
+    if (score >= 80) return 'from-primary-800 to-beige-700'
+    if (score >= 70) return 'from-primary-700 to-accent-700'
+    return 'from-beige-700 to-cafeEscuro'
   }
 
   return (
@@ -159,8 +161,8 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
         </div>
         <div className="md:col-span-2 space-y-4">
           <div className="flex items-center gap-4">
-            <div className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${getMatchColor(rec.matchScore)} flex items-center justify-center`}>
-              <div className={`absolute inset-2 ${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-full flex flex-col items-center justify-center`}>
+            <div className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${getMatchColor(rec.matchScore)} flex items-center justify-center shadow-softer`}>
+              <div className={`absolute inset-2 ${darkMode ? 'bg-gray-800' : 'bg-calcarioCream'} rounded-full flex flex-col items-center justify-center`}>
                 <span className="text-2xl font-bold">{rec.matchScore}</span>
                 <span className="text-xs">Match</span>
               </div>
@@ -180,7 +182,7 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
             {rec.reasoning.matchedInterests.map((interest, idx) => (
               <span 
                 key={idx} 
-                className={`px-3 py-1 ${darkMode ? 'bg-primary-900/40 text-primary-400' : 'bg-gradient-to-r from-primary-100 to-accent-100 text-primary-700'} rounded-full text-sm font-medium`}
+                className={`px-3 py-1 ${darkMode ? 'bg-primary-900/40 text-primary-400' : 'bg-gradient-to-r from-primary-100 to-accent-100 text-cafeEscuro'} rounded-full text-sm font-medium`}
               >
                 {interest}
               </span>
@@ -277,4 +279,3 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
 }
 
 export default RecommendationsPage
-

@@ -21,14 +21,14 @@ const PopularBooksPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell text-center">
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl gradient-bg">
+          <div className="icon-well gradient-bg text-white">
             <TrendingUp className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4 text-center">Popular Books</h1>
-        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-gray-600'} text-center max-w-2xl mx-auto`}>
+        <h1 className="text-4xl font-semibold mb-4 text-center">Popular Books</h1>
+        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} text-center max-w-2xl mx-auto`}>
           Discover trending books from the community
         </p>
       </motion.div>
@@ -49,7 +49,7 @@ const PopularBooksPage = () => {
             {allGenres.map(genre => (
               <button key={genre} onClick={() => setSelectedGenre(genre)}
                 className={`px-4 py-2 rounded-lg font-medium transition-all duration-200 ${
-                  selectedGenre === genre ? 'bg-gradient-to-r from-primary-500 to-accent-500 text-white shadow-lg' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  selectedGenre === genre ? 'bg-gradient-to-r from-primary-700 to-accent-700 text-white shadow-soft' : darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-white/78 text-cafeEscuro hover:bg-white'
                 }`}>
                 {genre}
               </button>
@@ -67,7 +67,7 @@ const PopularBooksPage = () => {
 
       <div className="flex justify-between items-center">
         <p className={darkMode ? 'text-gray-400' : 'text-gray-600'}>Showing <span className={`font-bold ${darkMode ? 'text-gray-200' : 'text-gray-900'}`}>{filteredBooks.length}</span> books</p>
-        {showOnlyAvailable && <span className={`px-3 py-1 ${darkMode ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700'} rounded-full text-sm font-medium`}>Beta Feature Active</span>}
+        {showOnlyAvailable && <span className={`px-3 py-1 ${darkMode ? 'bg-green-900/40 text-green-400' : 'bg-olive-100 text-olive-800'} rounded-full text-sm font-medium`}>Beta Feature Active</span>}
       </div>
 
       {filteredBooks.length === 0 ? (
@@ -88,4 +88,3 @@ const PopularBooksPage = () => {
 }
 
 export default PopularBooksPage
-

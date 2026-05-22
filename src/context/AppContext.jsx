@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react'
 import { mockBooks, mockRecommendations, mockReviews, mockForumPosts, demoRecommendationBooks } from '../data/mockData'
-import { generateAIRecommendations } from '../services/recommendationService'
+import { generateAIRecommendations, OPTIONAL_AI_ENABLED } from '../services/recommendationService'
 
 const AppContext = createContext()
 
@@ -13,13 +13,30 @@ export const useApp = () => {
 }
 
 export const AppProvider = ({ children }) => {
-  const [user, setUser] = useState({
+  // Load user data from localStorage or use default
+  const defaultUser = {
     name: 'Alex Johnson',
     email: 'alex.johnson@example.com',
     avatar: 'https://i.pravatar.cc/150?img=12',
     joinDate: '2024-01-15',
     booksRead: 23,
     readingStreak: 12,
+    aboutMe: '',
+    aiSummary: '',
+    aiSummarySource: '',
+  }
+
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem('ilim_user')
+    if (savedUser) {
+      try {
+        const parsed = JSON.parse(savedUser)
+        return { ...defaultUser, ...parsed }
+      } catch (error) {
+        console.error('Failed to parse saved user from localStorage:', error)
+      }
+    }
+    return defaultUser
   })
 
   const [darkMode, setDarkMode] = useState(false)
@@ -44,6 +61,13 @@ export const AppProvider = ({ children }) => {
   const [forumPosts, setForumPosts] = useState(mockForumPosts)
   const [readingTime, setReadingTime] = useState({})
   const [recommendationFeedback, setRecommendationFeedback] = useState({})
+  const [isUsingMockData, setIsUsingMockData] = useState(true)
+  const [bioSummaryMode, setBioSummaryMode] = useState(OPTIONAL_AI_ENABLED ? 'idle' : 'local')
+
+  // Save user data to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem('ilim_user', JSON.stringify(user))
+  }, [user])
 
   // Add book to favorites
   const toggleFavorite = (bookId) => {
@@ -86,7 +110,9 @@ export const AppProvider = ({ children }) => {
       date: new Date().toISOString(),
       useful: 0,
       notUseful: 0,
-      replies: 0
+      replies: 0,
+      aboutMe: user.aboutMe || '',
+      aiSummary: user.aiSummary || '',
     }
     setForumPosts(prev => [newPost, ...prev])
   }
@@ -173,20 +199,29 @@ export const AppProvider = ({ children }) => {
   // Generate recommendations based on interests (AI-powered with fallback)
   const generateRecommendations = async () => {
     try {
+      if (!OPTIONAL_AI_ENABLED) {
+        setRecommendations(mockRecommendations)
+        setIsUsingMockData(true)
+        return
+      }
+
       // Try AI recommendations first (from OpenAI's knowledge base)
       const aiRecs = await generateAIRecommendations(interests)
       
       // Fallback to mock if AI fails or no API key
       if (aiRecs && aiRecs.length > 0) {
         setRecommendations(aiRecs)
+        setIsUsingMockData(false)
       } else {
         // Original behavior - use mock data
         setRecommendations(mockRecommendations)
+        setIsUsingMockData(true)
       }
     } catch (error) {
       console.error('Error generating recommendations:', error)
       // Fallback to mock data on error
       setRecommendations(mockRecommendations)
+      setIsUsingMockData(true)
     }
   }
 
@@ -199,6 +234,70 @@ export const AppProvider = ({ children }) => {
     
     // In a real app, you would send this to your backend
     console.log(`Feedback saved: Recommendation ${recommendationId} was ${isHelpful ? 'helpful' : 'not helpful'}`)
+  }
+
+  const buildLocalBioSummary = (aboutMeText) => {
+    const cleaned = aboutMeText.trim().replace(/\s+/g, ' ')
+    if (!cleaned) {
+      return ''
+    }
+
+    if (cleaned.length <= 180) {
+      return `Reader profile: ${cleaned}`
+    }
+
+    return `Reader profile: ${cleaned.slice(0, 177).trimEnd()}...`
+  }
+
+  const generateBioSummary = async (aboutMeText) => {
+    if (!OPTIONAL_AI_ENABLED) {
+      setBioSummaryMode('local')
+      return buildLocalBioSummary(aboutMeText)
+    }
+
+    try {
+      const response = await fetch('/api/bio-summary', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ bio: aboutMeText }),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to generate summary')
+      }
+
+      const data = await response.json()
+      setBioSummaryMode('api')
+      return data.summary
+    } catch (error) {
+      console.error('Error generating bio summary:', error)
+      setBioSummaryMode('local')
+      return buildLocalBioSummary(aboutMeText) || 'Unable to generate a profile summary at this time.'
+    }
+  }
+
+  const getUserProfile = (userIdOrName) => {
+    if (!userIdOrName) return null
+
+    if (user.name === userIdOrName || user.email === userIdOrName) {
+      return user
+    }
+
+    const post = forumPosts.find(p => p.author === userIdOrName)
+    if (post) {
+      return {
+        name: post.author,
+        avatar: post.avatar,
+        email: 'hidden',
+        aboutMe: post.aboutMe || '',
+        aiSummary: post.aiSummary || '',
+        aiSummarySource: post.aiSummarySource || '',
+      }
+    }
+
+    return null
   }
 
   const value = {
@@ -227,6 +326,11 @@ export const AppProvider = ({ children }) => {
     setDarkMode,
     recommendationFeedback,
     saveRecommendationFeedback,
+    isUsingMockData,
+    aiFeaturesEnabled: OPTIONAL_AI_ENABLED,
+    generateBioSummary,
+    bioSummaryMode,
+    getUserProfile,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

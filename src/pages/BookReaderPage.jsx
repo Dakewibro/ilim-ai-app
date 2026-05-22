@@ -251,8 +251,8 @@ Happy Reading! 📚`
   }, [currentPage, totalPages, hasReachedEnd, book.id, markAsRead])
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-amber-50'}`}>
-      <motion.div initial={{ y: -100 }} animate={{ y: 0 }} className={`${darkMode ? 'bg-gray-800' : 'bg-white'} shadow-md sticky top-0 z-10`}>
+    <div className={`min-h-screen ${darkMode ? 'bg-gray-900' : 'bg-calcarioCream'}`}>
+      <motion.div initial={{ y: -100 }} animate={{ y: 0 }} className={`${darkMode ? 'bg-gray-800' : 'bg-beige-50/96 border-b border-white/75 backdrop-blur-xl'} shadow-md sticky top-0 z-10`}>
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <button onClick={() => navigate('/popular')}
             className={`flex items-center gap-2 ${darkMode ? 'text-gray-300 hover:text-white' : 'text-gray-600 hover:text-gray-900'} transition-colors`}>
@@ -273,12 +273,12 @@ Happy Reading! 📚`
             <div className={`${darkMode ? 'text-gray-300' : 'text-gray-600'} font-medium`}>Page {currentPage} of {totalPages}</div>
             <div className="flex items-center gap-2">
               <button onClick={() => setFontSize(Math.max(12, fontSize - 2))}
-                className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`} title="Decrease font size">
+                className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-beige-100'} rounded-lg transition-colors`} title="Decrease font size">
                 <ZoomOut size={20} />
               </button>
               <span className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'} w-12 text-center`}>{fontSize}px</span>
               <button onClick={() => setFontSize(Math.min(32, fontSize + 2))}
-                className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`} title="Increase font size">
+                className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-beige-100'} rounded-lg transition-colors`} title="Increase font size">
                 <ZoomIn size={20} />
               </button>
             </div>
@@ -286,7 +286,7 @@ Happy Reading! 📚`
         </div>
       </motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="max-w-4xl mx-auto px-8 py-12">
-        <div className={`${darkMode ? 'bg-gray-800' : 'bg-white'} rounded-2xl shadow-lg p-12`}>
+        <div className={`${darkMode ? 'bg-gray-800' : 'bg-beige-50/96 border border-white/75 backdrop-blur-md'} rounded-[30px] shadow-lg p-12`}>
           <div className={`mb-8 pb-8 border-b ${darkMode ? 'border-gray-700' : ''}`}>
             <h1 className="text-4xl font-bold mb-2">{book.title}</h1>
             <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>by {book.author}</p>
@@ -296,7 +296,7 @@ Happy Reading! 📚`
           </div>
           <div className={`mt-12 pt-8 border-t ${darkMode ? 'border-gray-700' : ''} flex justify-between items-center`}>
             <button onClick={() => setCurrentPage(Math.max(1, currentPage - 1))} disabled={currentPage === 1}
-              className={`px-6 py-3 ${darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'} rounded-lg font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed`}>
+              className={`px-6 py-3 ${darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-beige-200 text-cafeEscuro hover:bg-beige-300'} rounded-button font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed`}>
               Previous Page
             </button>
             {currentPage === totalPages ? (
@@ -317,7 +317,7 @@ Happy Reading! 📚`
         </div>
       </motion.div>
       <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 }}
-        className="fixed bottom-8 right-8 px-4 py-2 bg-gradient-to-r from-green-400 to-emerald-500 text-white rounded-full font-bold shadow-lg">
+        className="fixed bottom-8 right-8 px-4 py-2 bg-gradient-to-r from-olive-700 to-primary-700 text-white rounded-full font-bold shadow-lg">
         <div className="flex items-center gap-2">
           <BookOpen size={18} />
           BETA READER
@@ -343,4 +343,3 @@ Happy Reading! 📚`
 }
 
 export default BookReaderPage
-

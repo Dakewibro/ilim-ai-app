@@ -336,6 +336,8 @@ export const mockForumPosts = [
     useful: 45,
     notUseful: 2,
     replies: 12,
+    aboutMe: "Aerospace engineer and lifelong sci-fi nerd who journals every launch and late-night reading session.",
+    aiSummary: "Alex gravitates toward hard science fiction, meticulous world-building, and stories that balance technical detail with emotional stakes.",
   },
   {
     id: 2,
@@ -349,6 +351,8 @@ export const mockForumPosts = [
     useful: 67,
     notUseful: 1,
     replies: 23,
+    aboutMe: "Latinx lit teacher who binges magical realism, Studio Ghibli comfort films, and thoughtful narrative games.",
+    aiSummary: "Maria loves reflective fiction with speculative twists, heartfelt animated storytelling, and interactive narratives that explore identity and choice.",
   },
   {
     id: 3,
@@ -362,6 +366,8 @@ export const mockForumPosts = [
     useful: 123,
     notUseful: 3,
     replies: 34,
+    aboutMe: "Product designer tracking every micro-habit, swapping productivity podcasts with friends, and speedrunning cozy indie games.",
+    aiSummary: "David seeks pragmatic self-improvement frameworks, uplifting productivity content, and intentional media that reinforces steady personal growth.",
   },
 ]
 
