@@ -48,16 +48,16 @@ const Layout = ({ children }) => {
         </>
       )}
 
-      <header className={`sticky top-0 z-50 px-4 pt-4 ${darkMode ? '' : ''}`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <header className={`sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4 ${darkMode ? '' : ''}`}>
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
           <div className={`${darkMode ? 'bg-gray-900/85 border-white/10' : 'bg-beige-50/92 border-white/75'} rounded-[30px] border shadow-softer backdrop-blur-xl`}>
-            <div className="flex justify-between items-center h-16 px-4 md:px-5">
+            <div className="flex justify-between items-center h-16 px-3 sm:px-4 md:px-5">
             <Link to="/" className="flex items-center space-x-3">
               <div className="w-11 h-11 rounded-card bg-gradient-to-br from-primary-700 to-accent-700 shadow-softer flex items-center justify-center">
                 <BookOpen className="text-white" size={24} />
               </div>
               <div className="flex flex-col">
-                <span className="text-2xl font-semibold tracking-[0.02em]">
+                <span className="text-xl font-semibold tracking-[0.02em] sm:text-2xl">
                 Ilim
                 </span>
                 <span className={`hidden md:block text-xs ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/60'}`}>
@@ -77,7 +77,7 @@ const Layout = ({ children }) => {
               </div>
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1.5 sm:space-x-2">
               <button className={`relative p-2.5 rounded-full ${darkMode ? 'bg-gray-800/80 hover:bg-gray-800' : 'bg-beige-50/95 hover:bg-white'} shadow-softer`}>
                 <Bell size={20} />
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-500 rounded-full"></span>
@@ -96,14 +96,14 @@ const Layout = ({ children }) => {
           </div>
 
             <div className={`border-t ${darkMode ? 'border-white/10' : 'border-white/45'}`}>
-              <nav className="flex overflow-x-auto scrollbar-hide px-2 py-2">
+              <nav className="flex overflow-x-auto overscroll-x-contain scrollbar-hide px-1.5 py-2 sm:px-2">
               {navItems.map((item) => {
                 const Icon = item.icon
                 return (
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`flex items-center gap-2 px-4 py-2 mx-1 rounded-full transition-all duration-300 whitespace-nowrap ${
+                    className={`flex items-center gap-1.5 px-3 py-2 mx-0.5 rounded-full transition-all duration-300 whitespace-nowrap sm:gap-2 sm:px-4 sm:mx-1 ${
                       isActive(item.path)
                         ? 'bg-gradient-to-r from-primary-700 to-accent-700 text-white shadow-soft'
                         : darkMode
@@ -112,7 +112,7 @@ const Layout = ({ children }) => {
                     }`}
                   >
                     <Icon size={18} />
-                    <span className="font-medium text-sm">{item.label}</span>
+                    <span className="font-medium text-xs sm:text-sm">{item.label}</span>
                   </Link>
                 )
               })}
@@ -157,7 +157,7 @@ const Layout = ({ children }) => {
         )}
       </AnimatePresence>
 
-      <main className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="relative max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

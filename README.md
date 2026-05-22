@@ -22,19 +22,17 @@ The solution was to shape the interface like a design product, not just a databa
 The platform is built to create a few specific kinds of impact:
 
 - **Reduce decision fatigue** by guiding users from interest selection to personalized reading suggestions.
-- **Increase emotional relevance** by presenting recommendations as taste-based matches rather than generic lists.
-- **Create trust through clarity** using strong sectioning, visible stats, readable cards, and predictable navigation.
-- **Make the product feel alive** through motion, gradients, feature highlights, and a polished landing-page style first impression.
+-**Mobile-friendly** phone-only responsive layout overrides, including tighter navigation spacing, stacked CTAs and action bars, wrapped card/action content, and smaller-screen typography and padding
 - **Support retention** with profile editing, saved reading activity, recommendation feedback, and forum interaction.
+- **Increase emotional relevance** by presenting recommendations as taste-based matches rather than generic lists.
 
 ## What the experience includes
 
 ### 1. Home / landing experience
 
-The homepage functions like a product landing page inside the app:
+The homepage comprises of:
 
 - A large hero banner introduces the product promise.
-- Animated stat cards reinforce momentum and reading progress.
 - Feature blocks quickly explain the platform’s main value areas.
 - Trending and recommended sections create immediate content depth.
 
@@ -107,13 +105,12 @@ This keeps the project deployable, reviewable, and presentation-ready even witho
 
 The repo still contains optional server-side handlers in `api/recommendations.js` and `api/bio-summary.js`.
 
-If you want to enable AI-backed behavior later:
+Steps to enable the AI-backed behavior as a developer:
 
-1. Deploy compatible backend/serverless functions for `/api/recommendations` and `/api/bio-summary`
-2. Set the server-side environment variable `OPENAI_API_KEY`
-3. Set `VITE_ENABLE_OPTIONAL_AI=true` for the frontend build
+1. Set the server-side environment variable `OPENAI_API_KEY`
+2. Set `VITE_ENABLE_OPTIONAL_AI=true` for the frontend build
 
-Without those pieces, the app intentionally remains in static demo mode.
+Without those pieces, the app intentionally remains in demo mode.
 
 ## Local development
 

@@ -52,7 +52,7 @@ const HomePage = () => {
 
   return (
     <div className="space-y-12">
-      <motion.section ref={heroRef} className="page-shell relative overflow-hidden p-8 md:p-12 lg:p-14" style={{ opacity: 1 }}>
+      <motion.section ref={heroRef} className="page-shell relative overflow-hidden p-6 sm:p-8 md:p-12 lg:p-14" style={{ opacity: 1 }}>
         <div className="pointer-events-none absolute inset-0 gradient-bg opacity-90" />
         <div className="pointer-events-none absolute -right-12 top-8 h-56 w-56 rounded-full bg-white/20 blur-3xl animate-float-slower" />
         <div className="pointer-events-none absolute -left-10 bottom-0 h-64 w-64 rounded-full bg-accent-200/40 blur-3xl animate-float-slow" />
@@ -62,18 +62,18 @@ const HomePage = () => {
               <Sparkles className="text-white" size={16} />
               <span>Welcome back, {user.name}!</span>
             </motion.div>
-            <h1 className="text-balance text-4xl font-semibold leading-tight text-white md:text-5xl lg:text-6xl" style={{ opacity: 1 }}>
+            <h1 className="text-balance text-3xl font-semibold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl" style={{ opacity: 1 }}>
               Discover books that
               <span className="block text-white/90">feel right for you</span>
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85 md:text-xl" style={{ opacity: 1 }}>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg md:text-xl" style={{ opacity: 1 }}>
               Ilim turns reading discovery into a calmer, more personal experience by connecting your tastes, moods, and media interests to books worth spending time with.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link to="/interests" className="btn-secondary bg-white text-cafeEscuro hover:bg-calcarioCream">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+              <Link to="/interests" className="btn-secondary w-full bg-white text-cafeEscuro hover:bg-calcarioCream sm:w-auto">
                 Set Your Interests
               </Link>
-              <Link to="/recommendations" className="inline-flex items-center justify-center gap-2 rounded-button border border-white/40 bg-transparent px-8 py-3 font-medium text-white hover:bg-white/15">
+              <Link to="/recommendations" className="inline-flex w-full items-center justify-center gap-2 rounded-button border border-white/40 bg-transparent px-8 py-3 font-medium text-white hover:bg-white/15 sm:w-auto">
                 View Recommendations
               </Link>
             </div>
@@ -86,7 +86,7 @@ const HomePage = () => {
               return (
                 <div
                   key={widget.title}
-                  className={`flex min-h-[224px] flex-col justify-center rounded-card border border-white/30 bg-gradient-to-br ${widget.tint} p-6 text-white shadow-softer backdrop-blur-md`}
+                  className={`flex min-h-[200px] flex-col justify-center rounded-card border border-white/30 bg-gradient-to-br ${widget.tint} p-5 text-white shadow-softer backdrop-blur-md sm:min-h-[224px] sm:p-6`}
                 >
                   <div className={`mx-auto mb-4 flex h-16 w-16 shrink-0 items-center justify-center rounded-card ${widget.iconBg} shadow-softer backdrop-blur-sm`}>
                     <Icon size={30} className="text-white" />
@@ -109,7 +109,7 @@ const HomePage = () => {
         </div>
       </motion.section>
 
-      <div ref={statsRef} className="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div ref={statsRef} className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
         <motion.div whileHover={{ scale: 1.03 }} className="card p-6 text-center">
           <div className="text-3xl font-semibold text-primary-700 mb-2">{user.booksRead}</div>
           <div className="text-sm text-cafeEscuro/65">Books Read</div>
@@ -134,9 +134,9 @@ const HomePage = () => {
             <Sparkles size={14} className="text-primary-600" />
             <span>Product highlights</span>
           </div>
-          <h2 className="text-3xl font-semibold">Explore the experience</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">Explore the experience</h2>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid gap-5 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
           {features.map((feature, index) => {
             const Icon = feature.icon
             return (
@@ -160,8 +160,8 @@ const HomePage = () => {
       </div>
 
       <div>
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-3xl font-semibold">Trending Now</h2>
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-2xl font-semibold sm:text-3xl">Trending Now</h2>
           <Link to="/popular" className="text-primary-700 font-medium flex items-center gap-2 hover:gap-3 transition-all">
             View All <ArrowRight size={20} />
           </Link>
@@ -175,8 +175,8 @@ const HomePage = () => {
 
       {recommendations.length > 0 && (
         <div>
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-semibold">Recommended For You</h2>
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-2xl font-semibold sm:text-3xl">Recommended For You</h2>
             <Link to="/recommendations" className="text-primary-700 font-medium flex items-center gap-2 hover:gap-3 transition-all">
               View All <ArrowRight size={20} />
             </Link>

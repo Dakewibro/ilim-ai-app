@@ -147,7 +147,7 @@ const ProfilePage = () => {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={handleCloseEdit}>
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className={`${darkMode ? 'bg-gray-900 text-white border-white/10' : 'bg-beige-50/96 text-cafeEscuro border-white/75'} rounded-[30px] border p-8 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-soft backdrop-blur-xl`} onClick={(e) => e.stopPropagation()}>
+              className={`${darkMode ? 'bg-gray-900 text-white border-white/10' : 'bg-beige-50/96 text-cafeEscuro border-white/75'} rounded-[30px] border p-5 sm:p-8 max-w-md w-full max-h-[90vh] overflow-y-auto shadow-soft backdrop-blur-xl`} onClick={(e) => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold">Edit Profile</h2>
                 <button onClick={handleCloseEdit} className={`p-2 ${darkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-100'} rounded-lg transition-colors`}>
@@ -251,7 +251,7 @@ const ProfilePage = () => {
                     </div>
                   )}
                 </div>
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col gap-3 pt-4 sm:flex-row">
                   <button type="button" onClick={handleCloseEdit}
                     className={`flex-1 px-6 py-3 ${darkMode ? 'bg-gray-700 text-gray-200 hover:bg-gray-600' : 'bg-gray-200 text-gray-800 hover:bg-gray-300'} rounded-lg font-medium transition-all`}>
                     Cancel
@@ -267,7 +267,7 @@ const ProfilePage = () => {
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell p-8">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="page-shell p-6 sm:p-8">
         <div className="flex flex-col md:flex-row items-center gap-8">
           <motion.div whileHover={{ scale: 1.05 }} className="relative">
             <img src={user.avatar} alt={user.name} className="w-32 h-32 rounded-full ring-4 ring-primary-500" />
@@ -276,7 +276,7 @@ const ProfilePage = () => {
             </div>
           </motion.div>
           <div className="flex-1 text-center md:text-left">
-            <h1 className="text-4xl font-bold mb-2">{user.name}</h1>
+            <h1 className="mb-2 text-3xl font-bold sm:text-4xl">{user.name}</h1>
             <p className={`${darkMode ? 'text-gray-400' : 'text-gray-600'} mb-4`}>{user.email}</p>
             <div className="flex flex-wrap gap-4 justify-center md:justify-start">
               <div className={`flex items-center gap-2 ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -285,13 +285,13 @@ const ProfilePage = () => {
               </div>
             </div>
           </div>
-          <button onClick={handleOpenEdit} className="btn-primary">
+          <button onClick={handleOpenEdit} className="btn-primary w-full md:w-auto">
             Edit Profile
           </button>
         </div>
       </motion.div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
         {stats.map((stat, index) => {
           const Icon = stat.icon
           return (
@@ -306,7 +306,7 @@ const ProfilePage = () => {
         })}
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card p-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="card p-6 sm:p-8">
         <h2 className="text-2xl font-bold mb-4">About Me</h2>
         {user.aboutMe ? (
           <div className="space-y-4">
@@ -336,7 +336,7 @@ const ProfilePage = () => {
         )}
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="card p-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="card p-6 sm:p-8">
         <h2 className="text-2xl font-bold mb-6">Reading Insights</h2>
         <div className="grid md:grid-cols-3 gap-8">
           <div>
@@ -356,7 +356,7 @@ const ProfilePage = () => {
         </div>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="card p-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="card p-6 sm:p-8">
         <h2 className="text-2xl font-bold mb-6">Achievements</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {achievements.map((achievement, index) => {
@@ -378,7 +378,7 @@ const ProfilePage = () => {
         </div>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="card p-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }} className="card p-6 sm:p-8">
         <h2 className="text-2xl font-bold mb-6">Recent Activity</h2>
         <div className="space-y-4">
           {readBooks.slice(0, 5).map((bookId, index) => {
@@ -386,13 +386,13 @@ const ProfilePage = () => {
             if (!book) return null
             return (
               <motion.div key={index} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.1 }}
-                className={`flex items-center gap-4 p-4 ${darkMode ? 'bg-gray-700' : 'bg-beige-50/95'} rounded-[22px]`}>
+                className={`flex flex-col items-start gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 ${darkMode ? 'bg-gray-700' : 'bg-beige-50/95'} rounded-[22px]`}>
                 <BookOpen className="text-primary-600" size={24} />
                 <div className="flex-1">
                   <div className={`font-medium ${darkMode ? 'text-gray-200' : 'text-gray-900'}`}>{book.title}</div>
                   <div className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>by {book.author}</div>
                 </div>
-                <div className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'}`}>Completed</div>
+                <div className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-500'} sm:text-right`}>Completed</div>
               </motion.div>
             )
           })}

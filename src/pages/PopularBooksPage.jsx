@@ -27,13 +27,13 @@ const PopularBooksPage = () => {
             <TrendingUp className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-semibold mb-4 text-center">Popular Books</h1>
-        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} text-center max-w-2xl mx-auto`}>
+        <h1 className="mb-4 text-center text-3xl font-semibold sm:text-4xl">Popular Books</h1>
+        <p className={`mx-auto max-w-2xl text-center text-base ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} sm:text-xl`}>
           Discover trending books from the community
         </p>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card p-6 space-y-4">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card p-5 space-y-4 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <Filter className="text-primary-600" size={20} />
           <h2 className="text-lg font-bold">Filters</h2>
@@ -65,7 +65,7 @@ const PopularBooksPage = () => {
         </div>
       </motion.div>
 
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className={darkMode ? 'text-gray-400' : 'text-gray-600'}>Showing <span className={`font-bold ${darkMode ? 'text-gray-200' : 'text-gray-900'}`}>{filteredBooks.length}</span> books</p>
         {showOnlyAvailable && <span className={`px-3 py-1 ${darkMode ? 'bg-green-900/40 text-green-400' : 'bg-olive-100 text-olive-800'} rounded-full text-sm font-medium`}>Beta Feature Active</span>}
       </div>

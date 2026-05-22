@@ -35,14 +35,14 @@ const RecommendationsPage = () => {
             <Sparkles className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-semibold mb-4">Your Personalized Recommendations</h1>
-        <p className={`text-xl ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} max-w-2xl mx-auto`}>
+        <h1 className="mb-4 text-3xl font-semibold sm:text-4xl">Your Personalized Recommendations</h1>
+        <p className={`mx-auto max-w-2xl text-base ${darkMode ? 'text-gray-400' : 'text-cafeEscuro/70'} sm:text-xl`}>
           We've curated both hidden gems and popular favorites just for you.
         </p>
       </motion.div>
 
       {recommendations.length === 0 ? (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-12 text-center">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="card p-8 text-center sm:p-12">
           <Sparkles size={64} className={`mx-auto mb-4 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`} />
           <h3 className="text-2xl font-bold mb-2">No Recommendations Yet</h3>
           <p className={`${darkMode ? 'text-gray-400' : 'text-gray-600'} mb-6`}>
@@ -55,12 +55,12 @@ const RecommendationsPage = () => {
           {/* SECTION 1: Hidden Gems (4 books) */}
           {nicheRecs.length > 0 && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3 sm:items-center">
                 <div className="p-3 bg-gradient-to-br from-accent-400 to-accent-600 rounded-card shadow-softer">
                   <Gem className="text-white" size={24} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold">Hidden Gems For You</h2>
+                  <h2 className="text-xl font-bold sm:text-2xl">Hidden Gems For You</h2>
                   <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
                     Overlooked books that perfectly match your interests
                   </p>
@@ -87,12 +87,12 @@ const RecommendationsPage = () => {
           {/* SECTION 2: Popular Picks (2 books) */}
           {popularRecs.length > 0 && (
             <div className="space-y-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3 sm:items-center">
                 <div className="p-3 bg-gradient-to-br from-primary-400 to-primary-600 rounded-card shadow-softer">
                   <TrendingUp className="text-white" size={24} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold">Trending Books You'll Love</h2>
+                  <h2 className="text-xl font-bold sm:text-2xl">Trending Books You'll Love</h2>
                   <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
                     Popular, highly-rated books that match your profile
                   </p>
@@ -121,14 +121,14 @@ const RecommendationsPage = () => {
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             transition={{ delay: 0.5 }}
-            className="page-shell p-8 text-white text-center overflow-hidden"
+            className="page-shell overflow-hidden p-6 text-center text-white sm:p-8"
           >
             <div className="absolute inset-0 gradient-bg opacity-95" />
             <div className="relative z-10">
             <TrendingUp size={48} className="mx-auto mb-4" />
-            <h3 className="text-2xl font-bold mb-2">Want More Recommendations?</h3>
+            <h3 className="mb-2 text-xl font-bold sm:text-2xl">Want More Recommendations?</h3>
             <p className="mb-6">Update your interests to discover even more books tailored to your taste.</p>
-            <a href="/interests" className="inline-block px-8 py-3 bg-white text-cafeEscuro rounded-button font-bold hover:bg-calcarioCream transition-all">
+            <a href="/interests" className="inline-block w-full rounded-button bg-white px-8 py-3 font-bold text-cafeEscuro transition-all hover:bg-calcarioCream sm:w-auto">
               Update Interests
             </a>
             </div>
@@ -155,22 +155,22 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
       transition={{ delay: index * 0.1 }}
       className="card overflow-hidden"
     >
-      <div className="grid md:grid-cols-3 gap-6 p-6">
+      <div className="grid gap-6 p-4 sm:p-6 md:grid-cols-3">
         <div className="md:col-span-1">
           <BookCard book={rec.book} showActions={true} />
         </div>
         <div className="md:col-span-2 space-y-4">
-          <div className="flex items-center gap-4">
-            <div className={`relative w-24 h-24 rounded-full bg-gradient-to-br ${getMatchColor(rec.matchScore)} flex items-center justify-center shadow-softer`}>
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <div className={`relative mx-auto h-20 w-20 rounded-full bg-gradient-to-br ${getMatchColor(rec.matchScore)} flex items-center justify-center shadow-softer sm:mx-0 sm:h-24 sm:w-24`}>
               <div className={`absolute inset-2 ${darkMode ? 'bg-gray-800' : 'bg-calcarioCream'} rounded-full flex flex-col items-center justify-center`}>
-                <span className="text-2xl font-bold">{rec.matchScore}</span>
+                <span className="text-xl font-bold sm:text-2xl">{rec.matchScore}</span>
                 <span className="text-xs">Match</span>
               </div>
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
+            <div className="flex-1 text-center sm:text-left">
+              <div className="mb-2 flex items-center justify-center gap-2 sm:justify-start">
                 <Target className="text-primary-600" size={20} />
-                <h3 className="text-xl font-bold">Why This Book?</h3>
+                <h3 className="text-lg font-bold sm:text-xl">Why This Book?</h3>
               </div>
               <p className={darkMode ? 'text-gray-300' : 'text-gray-700'}>
                 {rec.reasoning.summary}
@@ -234,10 +234,10 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
             <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'} mb-3`}>
               Was this recommendation helpful?
             </p>
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 onClick={() => onFeedback(rec.id, true)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors sm:justify-start ${
                   feedback === true
                     ? 'bg-green-600 text-white'
                     : darkMode 
@@ -250,7 +250,7 @@ const RecommendationCard = ({ rec, index, expandedReasoning, toggleReasoning, da
               </button>
               <button
                 onClick={() => onFeedback(rec.id, false)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
+                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg transition-colors sm:justify-start ${
                   feedback === false
                     ? darkMode ? 'bg-gray-600 text-white' : 'bg-gray-400 text-white'
                     : darkMode 

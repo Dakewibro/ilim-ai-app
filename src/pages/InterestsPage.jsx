@@ -91,8 +91,8 @@ const InterestsPage = () => {
             <Sparkles className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-semibold mb-4 dark:text-white">Tell Us What You Love</h1>
-        <p className="text-xl text-cafeEscuro/70 dark:text-gray-300 max-w-2xl mx-auto">
+        <h1 className="mb-4 text-3xl font-semibold dark:text-white sm:text-4xl">Tell Us What You Love</h1>
+        <p className="mx-auto max-w-2xl text-base text-cafeEscuro/70 dark:text-gray-300 sm:text-xl">
           Select your interests across different categories. We'll use this to recommend books that match your taste.
         </p>
         {totalSelected > 0 && (
@@ -111,14 +111,14 @@ const InterestsPage = () => {
 
           return (
             <motion.div key={category.key} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: categoryIndex * 0.1 }} className="card p-6">
+              transition={{ delay: categoryIndex * 0.1 }} className="card p-5 sm:p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={`p-3 rounded-xl bg-gradient-to-br ${category.color}`}>
                     <Icon className={category.iconColor || 'text-white'} size={24} />
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold dark:text-white">{category.label}</h2>
+                    <h2 className="text-xl font-bold dark:text-white sm:text-2xl">{category.label}</h2>
                     {selectedCount > 0 && <p className="text-sm text-gray-600 dark:text-gray-400">{selectedCount} selected</p>}
                   </div>
                 </div>
@@ -148,7 +148,7 @@ const InterestsPage = () => {
                 ))}
               </div>
               {/* Add custom interest input */}
-              <div className="mt-4 flex gap-2">
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   placeholder={`Add your own ${category.label.toLowerCase()}...`}
@@ -160,7 +160,7 @@ const InterestsPage = () => {
                 <button
                   onClick={() => addCustomInterest(category.key)}
                   disabled={!customInputs[category.key].trim()}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
+                  className={`flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium transition-all sm:justify-start ${
                     customInputs[category.key].trim() 
                       ? `bg-gradient-to-r ${category.color} text-white hover:shadow-lg` 
                       : 'bg-beige-200 dark:bg-gray-600 text-beige-700 dark:text-gray-500 cursor-not-allowed'
@@ -174,9 +174,10 @@ const InterestsPage = () => {
         })}
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="sticky bottom-8 flex justify-center gap-4">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="sticky bottom-4 flex justify-center px-2 sm:bottom-8 sm:px-0">
+        <div className="flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:gap-4">
         <button onClick={handleSave} disabled={totalSelected === 0 || isSaving}
-          className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
+          className={`flex w-full items-center justify-center gap-3 rounded-xl px-6 py-3.5 text-base font-bold shadow-2xl transition-all duration-300 transform hover:scale-105 sm:w-auto sm:px-8 sm:py-4 sm:text-lg ${
             savedState 
               ? 'bg-olive-600 dark:bg-olive-700 text-white hover:bg-olive-700 dark:hover:bg-olive-600'
               : totalSelected === 0 || isSaving
@@ -206,7 +207,7 @@ const InterestsPage = () => {
           )}
         </button>
         <button onClick={handleGetRecommendations} disabled={totalSelected === 0 || isLoadingRecommendations}
-          className={`flex items-center gap-3 px-8 py-4 rounded-xl font-bold text-lg shadow-2xl transition-all duration-300 transform hover:scale-105 ${
+          className={`flex w-full items-center justify-center gap-3 rounded-xl px-6 py-3.5 text-base font-bold shadow-2xl transition-all duration-300 transform hover:scale-105 sm:w-auto sm:px-8 sm:py-4 sm:text-lg ${
             totalSelected === 0 || isLoadingRecommendations ? 'bg-beige-300 dark:bg-gray-700 text-beige-700 dark:text-gray-400 cursor-not-allowed' : 'bg-primary-700 text-white hover:bg-primary-800 hover:shadow-3xl'
           }`}>
           {isLoadingRecommendations ? (
@@ -226,6 +227,7 @@ const InterestsPage = () => {
             </>
           )}
         </button>
+        </div>
       </motion.div>
     </div>
   )

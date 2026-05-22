@@ -27,8 +27,8 @@ const MyBooksPage = () => {
             <Library className="text-white" size={32} />
           </div>
         </div>
-        <h1 className="text-4xl font-semibold mb-4">My Books</h1>
-        <p className="text-xl text-cafeEscuro/70">Your personal collection of books</p>
+        <h1 className="mb-4 text-3xl font-semibold sm:text-4xl">My Books</h1>
+        <p className="text-base text-cafeEscuro/70 sm:text-xl">Your personal collection of books</p>
       </motion.div>
 
       {sections.map((section, sectionIndex) => {
@@ -40,13 +40,13 @@ const MyBooksPage = () => {
               <div className={`p-3 rounded-card bg-gradient-to-br ${section.color} shadow-softer`}>
                 <Icon className="text-white" size={24} />
               </div>
-              <h2 className="text-2xl font-bold">
+              <h2 className="text-xl font-bold sm:text-2xl">
                 {section.title}
                 <span className="ml-3 text-lg text-cafeEscuro/50">({section.books.length})</span>
               </h2>
             </div>
             {section.books.length === 0 ? (
-              <div className="card p-12 text-center">
+              <div className="card p-8 text-center sm:p-12">
                 <p className="text-cafeEscuro/68">{section.emptyMessage}</p>
               </div>
             ) : (
